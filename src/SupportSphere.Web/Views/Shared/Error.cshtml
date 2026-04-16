@@ -1,0 +1,17 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = L["Error"];
+}
+
+<div class="card card-panel p-4">
+    <h2 class="mb-2">@L["We hit an unexpected error"]</h2>
+    <p class="text-body-secondary mb-3">@L["SupportSphere could not complete the request. Try refreshing or return to the application."]</p>
+    @if (Model.ShowRequestId)
+    {
+        <p><strong>@L["Request ID:"]</strong> <code>@Model.RequestId</code></p>
+    }
+    <div class="d-flex gap-2">
+        <a class="btn btn-primary" asp-area="" asp-controller="Tickets" asp-action="Index">@L["Go to Application"]</a>
+        <a class="btn btn-outline-secondary" asp-area="" asp-controller="Home" asp-action="Index">@L["Home"]</a>
+    </div>
+</div>

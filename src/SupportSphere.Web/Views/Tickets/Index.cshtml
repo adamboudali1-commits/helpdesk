@@ -1,0 +1,774 @@
+@model SupportSphere.Web.ViewModels.Tickets.TicketListPageViewModel
+@using SupportSphere.Domain.Enums
+@{
+    ViewData["Title"] = L["Tickets"];
+    var counts = Model.SidebarCounts;
+    var currentScope = string.IsNullOrWhiteSpace(Model.Scope) ? "all-recent" : Model.Scope;
+    var statusScope = currentScope is "my-tickets-7" or "manage" ? "all-recent" : currentScope;
+    var totalPages = (int)Math.Ceiling(Model.Tickets.TotalCount / (double)Math.Max(Model.Tickets.PageSize, 1));
+
+    string urlAllRecent = Url.Action("Index", new { scope = "all-recent", status = (TicketStatus?)null, priority = Model.Priority, categoryId = Model.CategoryId, tag = Model.Tag, query = Model.Query }) ?? "#";
+    string urlToHandle = Url.Action("Index", new { scope = "tickets-to-handle", status = (TicketStatus?)null, priority = Model.Priority, categoryId = Model.CategoryId, tag = Model.Tag, query = Model.Query }) ?? "#";
+    string urlMyOpen = Url.Action("Index", new { scope = "my-open", status = (TicketStatus?)null, priority = Model.Priority, categoryId = Model.CategoryId, tag = Model.Tag, query = Model.Query }) ?? "#";
+    string urlUndelivered = Url.Action("Index", new { scope = "undelivered", status = (TicketStatus?)null, priority = Model.Priority, categoryId = Model.CategoryId, tag = Model.Tag, query = Model.Query }) ?? "#";
+    string urlArchive = Url.Action("Index", new { scope = "archive", status = (TicketStatus?)null, priority = Model.Priority, categoryId = Model.CategoryId, tag = Model.Tag, query = Model.Query }) ?? "#";
+    string urlSpam = Url.Action("Index", new { scope = "spam", status = (TicketStatus?)null, priority = Model.Priority, categoryId = Model.CategoryId, tag = Model.Tag, query = Model.Query }) ?? "#";
+    string urlTrash = Url.Action("Index", new { scope = "trash", status = (TicketStatus?)null, priority = Model.Priority, categoryId = Model.CategoryId, tag = Model.Tag, query = Model.Query }) ?? "#";
+
+    string urlOpen = Url.Action("Index", new { scope = statusScope, status = TicketStatus.Open, priority = Model.Priority, categoryId = Model.CategoryId, tag = Model.Tag, query = Model.Query }) ?? "#";
+    string urlPending = Url.Action("Index", new { scope = statusScope, status = TicketStatus.Pending, priority = Model.Priority, categoryId = Model.CategoryId, tag = Model.Tag, query = Model.Query }) ?? "#";
+    string urlOnHold = Url.Action("Index", new { scope = statusScope, status = TicketStatus.OnHold, priority = Model.Priority, categoryId = Model.CategoryId, tag = Model.Tag, query = Model.Query }) ?? "#";
+    string urlSolved = Url.Action("Index", new { scope = statusScope, status = TicketStatus.Solved, priority = Model.Priority, categoryId = Model.CategoryId, tag = Model.Tag, query = Model.Query }) ?? "#";
+    string urlClosed = Url.Action("Index", new { scope = statusScope, status = TicketStatus.Closed, priority = Model.Priority, categoryId = Model.CategoryId, tag = Model.Tag, query = Model.Query }) ?? "#";
+    var canManage = User.IsInRole("Agent helpdesk") || User.IsInRole("Agent technique");
+}
+
+<div class="tickets-shell">
+    <aside class="tickets-sidebar">
+        <div class="sidebar-section sidebar-section-queues">
+            <p class="sidebar-title">@L["Queues"]</p>
+            <a class="sidebar-link @(ScopeClass(currentScope, "all-recent"))" href="@urlAllRecent"><span class="sidebar-link-label"><i class="bi bi-collection-fill"></i><span>@L["All recent tickets"]</span></span><span class="count-pill">@counts.AllRecent</span></a>
+            <a class="sidebar-link @(ScopeClass(currentScope, "tickets-to-handle"))" href="@urlToHandle"><span class="sidebar-link-label"><i class="bi bi-list-check"></i><span>@L["Tickets to handle"]</span></span><span class="count-pill">@counts.TicketsToHandle</span></a>
+            <a class="sidebar-link @(ScopeClass(currentScope, "my-open"))" href="@urlMyOpen"><span class="sidebar-link-label"><i class="bi bi-person-badge-fill"></i><span>@L["My open tickets"]</span></span><span class="count-pill">@counts.MyOpenTickets</span></a>
+            <a class="sidebar-link @(ScopeClass(currentScope, "undelivered"))" href="@urlUndelivered"><span class="sidebar-link-label"><i class="bi bi-envelope-exclamation-fill"></i><span>@L["Undelivered"]</span></span><span class="count-pill">@counts.Undelivered</span></a>
+        </div>
+
+        <div class="sidebar-section sidebar-section-status">
+            <p class="sidebar-title">@L["Statuses"]</p>
+            <a class="sidebar-link @(StatusClass(Model.Status, TicketStatus.Open))" href="@urlOpen"><span class="sidebar-link-label"><i class="bi bi-record-circle-fill"></i><span>@L["Open"]</span></span><span class="count-pill">@counts.Open</span></a>
+            <a class="sidebar-link @(StatusClass(Model.Status, TicketStatus.Pending))" href="@urlPending"><span class="sidebar-link-label"><i class="bi bi-hourglass-split"></i><span>@L["Pending"]</span></span><span class="count-pill">@counts.Pending</span></a>
+            <a class="sidebar-link @(StatusClass(Model.Status, TicketStatus.OnHold))" href="@urlOnHold"><span class="sidebar-link-label"><i class="bi bi-pause-circle-fill"></i><span>@L["On hold"]</span></span><span class="count-pill">@counts.OnHold</span></a>
+            <a class="sidebar-link @((Model.Status == TicketStatus.Solved || Model.Status == TicketStatus.Resolved) ? "is-active" : string.Empty)" href="@urlSolved"><span class="sidebar-link-label"><i class="bi bi-patch-check-fill"></i><span>@L["Solved"]</span></span><span class="count-pill">@counts.Solved</span></a>
+            <a class="sidebar-link @(StatusClass(Model.Status, TicketStatus.Closed))" href="@urlClosed"><span class="sidebar-link-label"><i class="bi bi-lock-fill"></i><span>@L["Closed"]</span></span><span class="count-pill">@counts.Closed</span></a>
+        </div>
+
+        <div class="sidebar-section sidebar-section-muted">
+            <a class="sidebar-link @(ScopeClass(currentScope, "archive"))" href="@urlArchive"><span class="sidebar-link-label"><i class="bi bi-archive-fill"></i><span>@L["Archive"]</span></span><span class="count-pill">@counts.Archive</span></a>
+            <a class="sidebar-link @(ScopeClass(currentScope, "spam"))" href="@urlSpam"><span class="sidebar-link-label"><i class="bi bi-shield-fill-exclamation"></i><span>@L["Spam"]</span></span><span class="count-pill">@counts.Spam</span></a>
+            <a class="sidebar-link @(ScopeClass(currentScope, "trash"))" href="@urlTrash"><span class="sidebar-link-label"><i class="bi bi-trash3-fill"></i><span>@L["Trash"]</span></span><span class="count-pill">@counts.Trash</span></a>
+        </div>
+    </aside>
+
+    <section class="tickets-main">
+        <div class="card card-panel p-3 mb-3 toolbar-card">
+            <form method="get" class="row g-2 align-items-end">
+                <input type="hidden" name="scope" value="@Model.Scope" />
+                <div class="col-xl-4 col-md-6">
+                    <label class="form-label">@L["Search"]</label>
+                    <input name="query" class="form-control" value="@Model.Query" placeholder="@L["Search by requester, ticket number or subject"]" />
+                </div>
+                <div class="col-xl-2 col-md-3">
+                    <label class="form-label">@L["Category"]</label>
+                    <select name="categoryId" class="form-select">
+                        <option value="">@L["All"]</option>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <option value="@category.Id" selected="@(Model.CategoryId == category.Id)">@L.TextOrDefault($"Category.{category.Name}", category.Name)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-xl-2 col-md-3">
+                    <label class="form-label">@L["Tag"]</label>
+                    <select name="tag" class="form-select">
+                        <option value="">@L["All"]</option>
+                        @foreach (var availableTag in Model.AvailableTags)
+                        {
+                            <option value="@availableTag" selected="@(string.Equals(Model.Tag, availableTag, StringComparison.OrdinalIgnoreCase))">@availableTag</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-xl-2 col-md-3">
+                    <label class="form-label">@L["Priority"]</label>
+                    <select name="priority" class="form-select" asp-items="L.EnumOptions<TicketPriority>(Model.Priority)">
+                        <option value="">@L["All"]</option>
+                    </select>
+                </div>
+                <div class="col-xl-2 col-md-3">
+                    <label class="form-label">@L["Year"]</label>
+                    <select name="year" class="form-select">
+                        <option value="">@L["All"]</option>
+                        @for (int yy = DateTime.UtcNow.Year; yy >= 2025; yy--)
+                        {
+                            if (Model.Year == yy)
+                            {
+                                <option value="@yy" selected="selected">@yy</option>
+                            }
+                            else
+                            {
+                                <option value="@yy">@yy</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-xl-2 col-md-3 d-grid gap-2">
+                    <button class="btn btn-primary" type="submit">@L["Apply"]</button>
+                    <a asp-action="Create" class="btn btn-dark">@L["New Ticket"]</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="card card-panel p-3 table-card">
+            <div class="table-toolbar">
+                <div class="fw-semibold">@L["{0} tickets", Model.Tickets.TotalCount]</div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table tickets-table align-middle">
+                    <thead>
+                        <tr>
+                            <th style="width: 38px;"><input type="checkbox" id="select-all" /></th>
+                            <th>@L["Requester"]</th>
+                            <th>@L["Subject"]</th>
+                            <th>@L["Agent technique"]</th>
+                            <th>@L["Status"]</th>
+                            <th>@L["Created"]</th>
+                            <th style="width: 56px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var ticket in Model.Tickets.Items)
+                    {
+                        var createdAt = ticket.CreatedDateUtc;
+                        var detailsUrl = Url.Action("Details", new { id = ticket.Id }) ?? "#";
+                        <tr class="ticket-row ticket-row-clickable" data-open-url="@detailsUrl">
+                            <td><input type="checkbox" class="ticket-select" value="@ticket.Id" /></td>
+                            <td>
+                                <div class="requester-cell">
+                                    <div class="avatar-badge">@Initials(ticket.RequesterName)</div>
+                                    <div>
+                                        <div class="fw-semibold">@ticket.RequesterName</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="subject-cell">
+                                    <span class="subject-icon"><i class="bi @SubjectIconClass(ticket)" aria-hidden="true"></i></span>
+                                    <div>
+                                        <div class="fw-semibold">@L.TextOrDefault($"Seed.{ticket.Title}", ticket.Title)</div>
+                                        <div class="text-body-secondary small">@ticket.TicketNumber</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(ticket.AssignedAgentName))
+                                {
+                                    <span>@ticket.AssignedAgentName</span>
+                                }
+                                else
+                                {
+                                    <span class="text-body-secondary">@L["Unassigned"]</span>
+                                }
+                            </td>
+                            <td><span class="status-pill @StatusVisualClass(ticket.Status)">@StatusLabel(ticket.Status)</span></td>
+                            <td class="text-body-secondary small">@createdAt.ToLocalTime().ToString("MMM dd, yyyy HH:mm")</td>
+                            <td>
+                                @if (canManage)
+                                {
+                                    <div class="row-actions" data-row-actions>
+                                        <button type="button" class="action-trigger" data-action-trigger>
+                                            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                                        </button>
+                                        <div class="action-menu" data-action-menu>
+                                            <div class="menu-title">@L["Change Status"]</div>
+                                            @foreach (var status in new[] { TicketStatus.Open, TicketStatus.Pending, TicketStatus.OnHold, TicketStatus.Solved, TicketStatus.Closed })
+                                            {
+                                                <form asp-action="UpdateStatus" method="post">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@ticket.Id" />
+                                                    <input type="hidden" name="status" value="@status" />
+                                                    <input type="hidden" name="stayOnList" value="true" />
+                                                    <button type="submit" class="menu-item">@StatusLabel(status)</button>
+                                                </form>
+                                            }
+
+                                            <div class="menu-sep"></div>
+                                            <div class="menu-title">@L["Set Priority"]</div>
+                                            @foreach (var priority in new[] { TicketPriority.Low, TicketPriority.Medium, TicketPriority.High, TicketPriority.Critical })
+                                            {
+                                                <form asp-action="UpdatePriority" method="post">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@ticket.Id" />
+                                                    <input type="hidden" name="priority" value="@priority" />
+                                                    <button type="submit" class="menu-item">@PriorityLabel(priority)</button>
+                                                </form>
+                                            }
+
+                                            <div class="menu-sep"></div>
+                                            <div class="menu-title">@L["Move Ticket"]</div>
+                                            @foreach (var move in new[] { "archive", "spam", "trash", "inbox" })
+                                            {
+                                                <form asp-action="Move" method="post">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@ticket.Id" />
+                                                    <input type="hidden" name="destination" value="@move" />
+                                                    <button type="submit" class="menu-item">@MoveLabel(move)</button>
+                                                </form>
+                                            }
+
+                                            <div class="menu-sep"></div>
+                                            <a class="menu-item menu-open" asp-action="Details" asp-route-id="@ticket.Id">@L["Open ticket"]</a>
+                                        </div>
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <div class="text-body-secondary small">@L["Page {0} of {1}", Model.Tickets.Page, Math.Max(totalPages, 1)]</div>
+                <div class="d-flex gap-2">
+                    @if (Model.Tickets.Page > 1)
+                    {
+                        <a class="btn btn-sm btn-outline-secondary" href="@(Url.Action("Index", new { scope = Model.Scope, page = Model.Tickets.Page - 1, query = Model.Query, status = Model.Status, priority = Model.Priority, categoryId = Model.CategoryId, tag = Model.Tag }) ?? "#")">@L["Previous"]</a>
+                    }
+                    @if (Model.Tickets.Page < totalPages)
+                    {
+                        <a class="btn btn-sm btn-outline-secondary" href="@(Url.Action("Index", new { scope = Model.Scope, page = Model.Tickets.Page + 1, query = Model.Query, status = Model.Status, priority = Model.Priority, categoryId = Model.CategoryId, tag = Model.Tag }) ?? "#")">@L["Next"]</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<style>
+    .tickets-shell {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: 280px minmax(0, 1fr);
+        align-items: start;
+    }
+
+    .tickets-sidebar {
+        border-radius: 1rem;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        background: var(--app-surface);
+        padding: 1rem;
+        box-shadow: 0 10px 22px rgba(15, 23, 42, 0.06);
+        position: sticky;
+        top: 1rem;
+        max-height: calc(100vh - 2rem);
+        overflow-y: auto;
+        scrollbar-gutter: stable;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(148, 163, 184, 0.55) rgba(241, 245, 249, 0.7);
+    }
+
+    .tickets-sidebar::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .tickets-sidebar::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.6);
+        border-radius: 999px;
+    }
+
+    .tickets-sidebar::-webkit-scrollbar-track {
+        background: rgba(241, 245, 249, 0.85);
+    }
+
+    .sidebar-section {
+        padding: 0;
+    }
+
+    .sidebar-section + .sidebar-section {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .sidebar-title {
+        margin-bottom: 0.45rem;
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #64748b;
+        font-weight: 700;
+    }
+
+    .sidebar-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        text-decoration: none;
+        color: color-mix(in srgb, var(--app-text) 72%, transparent);
+        border-radius: 0.7rem;
+        padding: 0.45rem 0.6rem;
+        transition: all 0.18s ease;
+        font-weight: 500;
+    }
+
+    .sidebar-link-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.48rem;
+        min-width: 0;
+    }
+
+    .sidebar-link-label i {
+        --icon-color: #2563eb;
+        width: 1.35rem;
+        height: 1.35rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.42rem;
+        font-size: 0.78rem;
+        color: color-mix(in srgb, var(--icon-color) 72%, #0f172a);
+        background: linear-gradient(
+            155deg,
+            color-mix(in srgb, var(--icon-color) 18%, #ffffff),
+            color-mix(in srgb, var(--icon-color) 10%, #f8fafc)
+        );
+        border: 1px solid color-mix(in srgb, var(--icon-color) 28%, #d6dee8);
+        box-shadow: 0 4px 9px color-mix(in srgb, var(--icon-color) 16%, transparent);
+        transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .sidebar-link-label .bi-collection-fill { --icon-color: #0ea5e9; }
+    .sidebar-link-label .bi-list-check { --icon-color: #2563eb; }
+    .sidebar-link-label .bi-person-badge-fill { --icon-color: #10b981; }
+    .sidebar-link-label .bi-envelope-exclamation-fill { --icon-color: #06b6d4; }
+    .sidebar-link-label .bi-record-circle-fill { --icon-color: #0ea5e9; }
+    .sidebar-link-label .bi-hourglass-split { --icon-color: #f59e0b; }
+    .sidebar-link-label .bi-pause-circle-fill { --icon-color: #6366f1; }
+    .sidebar-link-label .bi-patch-check-fill { --icon-color: #22c55e; }
+    .sidebar-link-label .bi-lock-fill { --icon-color: #475569; }
+    .sidebar-link-label .bi-archive-fill { --icon-color: #8b5cf6; }
+    .sidebar-link-label .bi-shield-fill-exclamation { --icon-color: #f97316; }
+    .sidebar-link-label .bi-trash3-fill { --icon-color: #ef4444; }
+
+    .sidebar-link .count-pill {
+        flex-shrink: 0;
+    }
+
+    .sidebar-link:hover {
+        background: #f8fafc;
+        color: var(--app-text);
+    }
+
+    .sidebar-link:hover .sidebar-link-label i {
+        transform: translateY(-1px);
+        filter: saturate(1.08);
+        box-shadow: 0 7px 14px color-mix(in srgb, var(--icon-color) 22%, transparent);
+    }
+
+    .sidebar-link.is-active {
+        background: #ecf3ff;
+        color: #1e3a8a;
+        font-weight: 700;
+    }
+
+    .sidebar-link.is-active .sidebar-link-label i {
+        color: #ffffff;
+        background: linear-gradient(
+            145deg,
+            color-mix(in srgb, var(--icon-color) 70%, #ffffff),
+            var(--icon-color)
+        );
+        border-color: color-mix(in srgb, var(--icon-color) 62%, #1e293b);
+        box-shadow: 0 8px 16px color-mix(in srgb, var(--icon-color) 28%, transparent);
+    }
+
+    .count-pill {
+        border-radius: 999px;
+        padding: 0.1rem 0.48rem;
+        font-size: 0.72rem;
+        background: #e2e8f0;
+        color: color-mix(in srgb, var(--app-text) 72%, transparent);
+        font-weight: 700;
+    }
+
+    .tickets-main .card {
+        border-radius: 1rem;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    .table-card {
+        position: relative;
+        overflow: visible;
+    }
+
+    /* Bootstrap table-responsive clips vertical overlays by default. */
+    .table-responsive {
+        overflow-y: visible !important;
+        margin-bottom: 14rem;
+    }
+
+    .tickets-table,
+    .tickets-table tbody,
+    .tickets-table tr,
+    .tickets-table td {
+        overflow: visible;
+    }
+
+    .table-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.85rem;
+    }
+
+    .tickets-table th {
+        font-size: 0.74rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #64748b;
+        font-weight: 700;
+    }
+
+    .ticket-row {
+        transition: background 0.2s ease;
+    }
+
+    .ticket-row-clickable {
+        cursor: pointer;
+    }
+
+    .ticket-row:hover {
+        background: #f8fafc;
+    }
+
+    .requester-cell,
+    .subject-cell {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+    }
+
+    .avatar-badge {
+        width: 2rem;
+        height: 2rem;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--app-text);
+        background: linear-gradient(135deg, #dbeafe, #fde68a);
+    }
+
+    .subject-icon {
+        font-size: 1rem;
+    }
+
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 0.23rem 0.6rem;
+        font-size: 0.74rem;
+        font-weight: 700;
+    }
+
+    .status-open { background: #dbeafe; color: #1d4ed8; }
+    .status-pending { background: #fef9c3; color: #a16207; }
+    .status-onhold { background: #f1f5f9; color: color-mix(in srgb, var(--app-text) 72%, transparent); }
+    .status-solved { background: #dcfce7; color: #166534; }
+    .status-closed { background: #e2e8f0; color: color-mix(in srgb, var(--app-text) 72%, transparent); }
+
+    .row-actions {
+        position: relative;
+        z-index: 2;
+    }
+
+    .row-actions.actions-open {
+        z-index: 1200;
+    }
+
+    .action-trigger {
+        width: 2rem;
+        height: 2rem;
+        border-radius: 0.65rem;
+        border: 1px solid rgba(148, 163, 184, 0.3);
+        background: var(--app-surface);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.14rem;
+    }
+
+    .action-trigger:hover {
+        background: #f8fafc;
+    }
+
+    .dot {
+        width: 0.18rem;
+        height: 0.18rem;
+        border-radius: 999px;
+        background: #334155;
+        display: inline-block;
+    }
+
+    .action-menu {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 13.5rem;
+        border-radius: 0.8rem;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        background: var(--app-surface);
+        box-shadow: 0 16px 34px rgba(15, 23, 42, 0.14);
+        padding: 0.4rem;
+        display: none;
+        z-index: 1500;
+        animation: menu-pop 0.15s ease-out;
+        max-height: min(70vh, 22rem);
+        overflow-y: auto;
+        scrollbar-gutter: stable;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(148, 163, 184, 0.55) rgba(241, 245, 249, 0.7);
+    }
+
+    .action-menu::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .action-menu::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.6);
+        border-radius: 999px;
+    }
+
+    .action-menu::-webkit-scrollbar-track {
+        background: rgba(241, 245, 249, 0.85);
+    }
+
+    .action-menu.open {
+        display: block;
+    }
+
+    .menu-title {
+        font-size: 0.66rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #94a3b8;
+        font-weight: 700;
+        padding: 0.35rem 0.5rem 0.2rem;
+    }
+
+    .menu-item {
+        display: block;
+        width: 100%;
+        text-align: left;
+        border: none;
+        background: transparent;
+        border-radius: 0.55rem;
+        padding: 0.38rem 0.5rem;
+        font-size: 0.82rem;
+        color: color-mix(in srgb, var(--app-text) 72%, transparent);
+        text-decoration: none;
+    }
+
+    .menu-item:hover {
+        background: #f1f5f9;
+    }
+
+    .menu-open {
+        font-weight: 700;
+        color: var(--app-text);
+    }
+
+    .menu-sep {
+        margin: 0.25rem 0;
+        border-top: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    @@keyframes menu-pop {
+        from { opacity: 0; transform: translateY(-3px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @@media (max-width: 1100px) {
+        .tickets-shell {
+            grid-template-columns: 1fr;
+        }
+
+        .tickets-sidebar {
+            position: static;
+        }
+    }
+
+</style>
+
+@section Scripts {
+    <script>
+        (() => {
+            const selectAll = document.getElementById('select-all');
+            const rowCheckboxes = document.querySelectorAll('.ticket-select');
+
+            selectAll?.addEventListener('change', function () {
+                rowCheckboxes.forEach(x => x.checked = this.checked);
+            });
+
+            document.querySelectorAll('.ticket-row-clickable').forEach((row) => {
+                row.addEventListener('click', (event) => {
+                    if (event.defaultPrevented) {
+                        return;
+                    }
+
+                    if (event.target.closest('a, button, input, select, textarea, label, form, [data-row-actions], [data-action-menu]')) {
+                        return;
+                    }
+
+                    const openUrl = row.getAttribute('data-open-url');
+                    if (!openUrl) {
+                        return;
+                    }
+
+                    window.location.href = openUrl;
+                });
+            });
+
+            document.querySelectorAll('[data-row-actions]').forEach((wrapper) => {
+                const trigger = wrapper.querySelector('[data-action-trigger]');
+                const menu = wrapper.querySelector('[data-action-menu]');
+
+                const positionMenu = () => {
+                    if (!menu?.classList.contains('open')) {
+                        return;
+                    }
+
+                    const gap = 8;
+                    const triggerRect = trigger.getBoundingClientRect();
+                    const menuRect = menu.getBoundingClientRect();
+                    const menuHeight = menuRect.height || 280;
+                    const menuWidth = menuRect.width || 216;
+
+                    const availableBelow = window.innerHeight - triggerRect.bottom - gap;
+                    const availableAbove = triggerRect.top - gap;
+
+                    let top = triggerRect.bottom + gap;
+                    if (availableBelow < menuHeight && availableAbove > availableBelow) {
+                        top = triggerRect.top - menuHeight - gap;
+                    }
+
+                    top = Math.max(8, Math.min(top, window.innerHeight - menuHeight - 8));
+
+                    let left = triggerRect.right - menuWidth;
+                    left = Math.max(8, Math.min(left, window.innerWidth - menuWidth - 8));
+
+                    menu.style.top = `${top}px`;
+                    menu.style.left = `${left}px`;
+                };
+
+                trigger?.addEventListener('click', (event) => {
+                    event.stopPropagation();
+
+                    document.querySelectorAll('[data-action-menu].open').forEach((panel) => {
+                        if (panel !== menu) {
+                            panel.classList.remove('open');
+                            panel.style.top = '';
+                            panel.style.left = '';
+                            panel.closest('[data-row-actions]')?.classList.remove('actions-open');
+                        }
+                    });
+
+                    menu?.classList.toggle('open');
+                    wrapper.classList.toggle('actions-open', menu?.classList.contains('open') === true);
+                    positionMenu();
+                });
+
+                window.addEventListener('resize', positionMenu);
+                window.addEventListener('scroll', positionMenu, true);
+            });
+
+            document.addEventListener('click', (event) => {
+                if (!event.target.closest('[data-row-actions]')) {
+                    document.querySelectorAll('[data-action-menu].open').forEach((panel) => {
+                        panel.classList.remove('open');
+                        panel.style.top = '';
+                        panel.style.left = '';
+                        panel.closest('[data-row-actions]')?.classList.remove('actions-open');
+                    });
+                }
+            });
+        })();
+    </script>
+}
+
+@functions {
+    private static string ScopeClass(string currentScope, string expected)
+    {
+        return string.Equals(currentScope, expected, StringComparison.OrdinalIgnoreCase)
+            ? "is-active"
+            : string.Empty;
+    }
+
+    private static string StatusClass(TicketStatus? currentStatus, TicketStatus expected)
+    {
+        return currentStatus == expected ? "is-active" : string.Empty;
+    }
+
+    private static string Initials(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return "??";
+        }
+
+        var parts = value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return string.Concat(parts.Take(2).Select(x => char.ToUpperInvariant(x[0])));
+    }
+
+    private static string StatusVisualClass(TicketStatus status)
+    {
+        return status switch
+        {
+            TicketStatus.Open => "status-open",
+            TicketStatus.Pending => "status-pending",
+            TicketStatus.OnHold => "status-onhold",
+            TicketStatus.Solved or TicketStatus.Resolved => "status-solved",
+            _ => "status-closed"
+        };
+    }
+
+    private string StatusLabel(TicketStatus status)
+    {
+        return status switch
+        {
+            TicketStatus.OnHold => L["On hold"],
+            TicketStatus.Solved or TicketStatus.Resolved => L["Solved"],
+            _ => L.EnumText(status)
+        };
+    }
+
+    private string PriorityLabel(TicketPriority priority)
+    {
+        return priority switch
+        {
+            TicketPriority.Critical => L["Urgent"],
+            _ => L.EnumText(priority)
+        };
+    }
+
+    private string MoveLabel(string value)
+    {
+        return value switch
+        {
+            "archive" => L["Archive"],
+            "spam" => L["Spam"],
+            "trash" => L["Trash"],
+            "inbox" => L["Move to Inbox"],
+            _ => value
+        };
+    }
+
+    private static string SubjectIconClass(SupportSphere.Application.DTOs.Tickets.TicketDto ticket)
+    {
+        return ticket.Priority switch
+        {
+            TicketPriority.Critical => "bi-exclamation-octagon-fill text-danger",
+            TicketPriority.High => "bi-exclamation-triangle-fill text-warning",
+            TicketPriority.Medium => "bi-chat-dots-fill text-primary",
+            _ => "bi-envelope-fill text-secondary"
+        };
+    }
+}

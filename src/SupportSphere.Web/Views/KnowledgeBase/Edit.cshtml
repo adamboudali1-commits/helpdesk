@@ -1,0 +1,108 @@
+@model SupportSphere.Web.ViewModels.KnowledgeBase.KnowledgeBaseEditorViewModel
+@{
+    ViewData["Title"] = Model.Id.HasValue ? L["Edit Article"] : L["New Article"];
+}
+
+<div class="card card-panel p-4">
+    <form asp-action="Edit" method="post" class="row g-3">
+        @Html.AntiForgeryToken()
+        <input asp-for="Id" type="hidden" />
+        <div class="col-md-8">
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" class="form-control" id="kbTitleInput" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Slug" class="form-label"></label>
+            <div class="input-group">
+                <input asp-for="Slug" class="form-control" id="kbSlugInput" />
+                <button type="button" class="btn btn-outline-secondary" id="generateSlugBtn">@L["Auto"]</button>
+            </div>
+            <div class="form-text">@L["Use stable lowercase URL slug for article discoverability."]</div>
+            <span asp-validation-for="Slug" class="text-danger"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Summary" class="form-label"></label>
+            <textarea asp-for="Summary" rows="2" class="form-control"></textarea>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="CategoryId" class="form-label"></label>
+            <select asp-for="CategoryId" class="form-select">
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category.Id">@L.TextOrDefault($"Category.{category.Name}", category.Name)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="TagsCsv" class="form-label"></label>
+            <input asp-for="TagsCsv" class="form-control" placeholder="@L["password, account, onboarding"]" />
+        </div>
+        <div class="col-12">
+            <label asp-for="ContentMarkdown" class="form-label"></label>
+            <textarea asp-for="ContentMarkdown" rows="12" class="form-control font-monospace" id="kbMarkdownInput"></textarea>
+            <div class="d-flex gap-3 mt-2 small text-body-secondary">
+                <span><i class="bi bi-type"></i> <span id="kbWordCount">0</span> @L["words"]</span>
+                <span><i class="bi bi-clock"></i> <span id="kbReadTime">0</span> @L["min read"]</span>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <label asp-for="ChangeSummary" class="form-label"></label>
+            <input asp-for="ChangeSummary" class="form-control" placeholder="@L["Describe what changed in this revision"]" />
+        </div>
+        <div class="col-md-4 d-flex align-items-center">
+            <div class="form-check mt-4">
+                <input asp-for="IsPublished" class="form-check-input" />
+                <label asp-for="IsPublished" class="form-check-label"></label>
+            </div>
+        </div>
+        <div class="col-12 d-flex gap-2">
+            <button class="btn btn-primary" type="submit">@L["Save Article"]</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">@L["Cancel"]</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var titleInput = document.getElementById("kbTitleInput");
+            var slugInput = document.getElementById("kbSlugInput");
+            var autoSlugButton = document.getElementById("generateSlugBtn");
+            var markdownInput = document.getElementById("kbMarkdownInput");
+            var wordCount = document.getElementById("kbWordCount");
+            var readTime = document.getElementById("kbReadTime");
+
+            function slugify(value) {
+                return value
+                    .toLowerCase()
+                    .trim()
+                    .replace(/[^a-z0-9]+/g, "-")
+                    .replace(/^-+|-+$/g, "");
+            }
+
+            function updateStats() {
+                if (!markdownInput || !wordCount || !readTime) {
+                    return;
+                }
+
+                var text = markdownInput.value || "";
+                var words = text.trim().length === 0 ? 0 : text.trim().split(/\s+/).length;
+                wordCount.textContent = words.toString();
+                readTime.textContent = Math.max(1, Math.ceil(words / 220)).toString();
+            }
+
+            if (autoSlugButton && titleInput && slugInput) {
+                autoSlugButton.addEventListener("click", function () {
+                    slugInput.value = slugify(titleInput.value || "");
+                });
+            }
+
+            if (markdownInput) {
+                markdownInput.addEventListener("input", updateStats);
+                updateStats();
+            }
+        })();
+    </script>
+}

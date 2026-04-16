@@ -1,0 +1,257 @@
+@model SupportSphere.Application.DTOs.KnowledgeBase.KnowledgeArticleDto
+@{
+    ViewData["Title"] = L.TextOrDefault($"Seed.{Model.Title}", Model.Title);
+    var related = ViewData["RelatedArticles"] as IReadOnlyList<SupportSphere.Application.DTOs.KnowledgeBase.KnowledgeArticleDto>
+        ?? Array.Empty<SupportSphere.Application.DTOs.KnowledgeBase.KnowledgeArticleDto>();
+    var headings = ViewData["Headings"] as IReadOnlyList<string> ?? Array.Empty<string>();
+    var readingMinutes = ViewData["ReadingMinutes"] as int? ?? 1;
+}
+
+<div class="row g-3 align-items-start">
+    <div class="col-xl-8">
+        <article class="card card-panel p-4 kb-article-shell">
+            <div class="kb-article-topline">
+                <span class="kb-category-pill">@L.TextOrDefault($"Category.{Model.CategoryName}", Model.CategoryName)</span>
+                <span class="kb-read-pill"><i class="bi bi-clock"></i>@readingMinutes @L["min read"]</span>
+            </div>
+
+            <h2>@L.TextOrDefault($"Seed.{Model.Title}", Model.Title)</h2>
+            <p class="lead">@L.TextOrDefault($"Seed.{Model.Summary}", Model.Summary ?? string.Empty)</p>
+
+            @if (Model.Tags.Any())
+            {
+                <div class="kb-article-tags">
+                    @foreach (var tag in Model.Tags)
+                    {
+                        <a class="kb-tag"
+                           asp-action="Index"
+                           asp-route-tag="@tag">@tag</a>
+                    }
+                </div>
+            }
+
+            <div class="kb-article-actions">
+                <button type="button" id="copyArticleLink" class="btn btn-sm btn-outline-secondary"><i class="bi bi-link-45deg"></i>@L["Copy Link"]</button>
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i>@L["Back to Knowledge Base"]</a>
+                @if (User.IsInRole("Agent helpdesk") || User.IsInRole("Agent technique"))
+                {
+                    <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id"><i class="bi bi-pencil"></i>@L["Edit Article"]</a>
+                }
+            </div>
+
+            <div class="markdown-body kb-markdown-body">@Html.Raw(ViewData["HtmlContent"]?.ToString())</div>
+
+            <div class="kb-feedback-wrap mt-4 pt-3 border-top">
+                <div class="small text-body-secondary mb-2">
+                    <span class="me-3">@L["Views"]: @Model.ViewCount</span>
+                    <span class="me-3">@L["Helpful"]: @Model.HelpfulCount</span>
+                    <span>@L["Not Helpful"]: @Model.NotHelpfulCount</span>
+                </div>
+
+                <form asp-action="Rate" method="post" class="kb-rating-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <button class="btn btn-sm btn-outline-success" type="submit" name="isHelpful" value="true">
+                        <i class="bi bi-hand-thumbs-up"></i>@L["Helpful"]
+                    </button>
+
+                    <button id="notHelpfulButton" class="btn btn-sm btn-outline-danger" type="submit" name="isHelpful" value="false">
+                        <i class="bi bi-hand-thumbs-down"></i>@L["Not Helpful"]
+                    </button>
+
+                    <select id="feedbackReason" name="reason" class="form-select form-select-sm">
+                        <option value="">@L["Select reason"]</option>
+                        <option value="outdated">@L["Outdated or incorrect"]</option>
+                        <option value="missing-steps">@L["Missing steps"]</option>
+                        <option value="unclear">@L["Unclear explanation"]</option>
+                        <option value="not-my-issue">@L["Not relevant to my issue"]</option>
+                    </select>
+                </form>
+            </div>
+        </article>
+    </div>
+
+    <div class="col-xl-4">
+        @if (headings.Any())
+        {
+            <section class="card card-panel p-3 mb-3">
+                <h6>@L["On this page"]</h6>
+                <ul class="kb-outline mb-0">
+                    @foreach (var heading in headings)
+                    {
+                        <li>@heading</li>
+                    }
+                </ul>
+            </section>
+        }
+
+        @if (related.Any())
+        {
+            <section class="card card-panel p-3">
+                <h6 class="mb-3">@L["Related Articles"]</h6>
+                <div class="d-flex flex-column gap-2">
+                    @foreach (var article in related)
+                    {
+                        <a asp-action="Article" asp-route-slug="@article.Slug" class="kb-related-link">
+                            <strong>@L.TextOrDefault($"Seed.{article.Title}", article.Title)</strong>
+                            <span>@article.HelpfulCount @L["helpful votes"]</span>
+                        </a>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var copyBtn = document.getElementById("copyArticleLink");
+            var copiedText = '@L["Link copied"]';
+            if (copyBtn && navigator.clipboard) {
+                copyBtn.addEventListener("click", function () {
+                    navigator.clipboard.writeText(window.location.href);
+                    copyBtn.classList.remove("btn-outline-secondary");
+                    copyBtn.classList.add("btn-success");
+                    copyBtn.innerHTML = '<i class="bi bi-check2"></i>' + copiedText;
+                });
+            }
+
+            var notHelpfulButton = document.getElementById("notHelpfulButton");
+            var feedbackReason = document.getElementById("feedbackReason");
+            if (notHelpfulButton && feedbackReason) {
+                notHelpfulButton.addEventListener("click", function () {
+                    if (!feedbackReason.value) {
+                        feedbackReason.focus();
+                    }
+                });
+            }
+        })();
+    </script>
+}
+
+<style>
+    .kb-article-shell {
+        border-radius: 16px;
+    }
+
+    .kb-article-topline {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.6rem;
+    }
+
+    .kb-category-pill,
+    .kb-read-pill {
+        border: 1px solid #dbeafe;
+        border-radius: 999px;
+        padding: 0.2rem 0.62rem;
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: #1d4ed8;
+        background: #eff6ff;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .kb-article-shell h2 {
+        font-family: "Sora", "Plus Jakarta Sans", sans-serif;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .kb-article-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .kb-tag {
+        border: 1px solid #cbd5e1;
+        border-radius: 999px;
+        padding: 0.12rem 0.52rem;
+        font-size: 0.72rem;
+        text-decoration: none;
+        color: #475569;
+        background: var(--app-surface);
+    }
+
+    .kb-tag:hover {
+        border-color: #93c5fd;
+        color: #1d4ed8;
+    }
+
+    .kb-article-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin-bottom: 1rem;
+    }
+
+    .kb-article-actions .btn {
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .kb-markdown-body {
+        border-top: 1px solid #e2e8f0;
+        padding-top: 1rem;
+    }
+
+    .kb-rating-form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        align-items: center;
+    }
+
+    .kb-rating-form .btn {
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .kb-rating-form .form-select {
+        width: 16rem;
+        max-width: 100%;
+        border-radius: 10px;
+    }
+
+    .kb-outline {
+        padding-left: 1rem;
+        color: #475569;
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        font-size: 0.84rem;
+    }
+
+    .kb-related-link {
+        border: 1px solid var(--app-border);
+        border-radius: 10px;
+        padding: 0.5rem 0.6rem;
+        text-decoration: none;
+        color: var(--app-text);
+        background: var(--app-surface);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .kb-related-link span {
+        color: #64748b;
+        font-size: 0.76rem;
+    }
+
+    .kb-related-link:hover {
+        border-color: #93c5fd;
+    }
+</style>

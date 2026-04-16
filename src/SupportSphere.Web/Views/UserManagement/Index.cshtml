@@ -1,0 +1,915 @@
+@model SupportSphere.Web.ViewModels.UserManagement.UserManagementPageViewModel
+@using System.Linq
+@{
+    ViewData["Title"] = L["User Management"].Value;
+    var successMessage = TempData["Success"] as string;
+    var errorMessage = (TempData["Error"] as string) ?? (ViewData["Error"] as string);
+    var pageUsers = Model.Users;
+    var pageHasUsers = pageUsers.Any();
+    var pageActiveUsers = pageUsers.Count(u => u.IsActive);
+    var pageInactiveUsers = pageUsers.Count - pageActiveUsers;
+    var activeRatio = pageUsers.Count == 0 ? 0 : (int)Math.Round((double)pageActiveUsers / pageUsers.Count * 100);
+    var distinctRoles = pageUsers.SelectMany(u => u.Roles).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+    var topRole = pageUsers.SelectMany(u => u.Roles)
+        .GroupBy(r => r)
+        .OrderByDescending(g => g.Count())
+        .FirstOrDefault()?.Key ?? "Agent technique";
+    var topRoleLabel = L.TextOrDefault($"Role.{topRole}", topRole);
+}
+
+<div class="bg-slate-50">
+    <div class="mx-auto max-w-screen-2xl space-y-6 px-6 py-6 text-sm">
+        <header class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div class="space-y-2">
+                    <p class="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">@L["Leadership console"]</p>
+                    <h1 class="text-2xl font-semibold text-slate-900">@L["User Management"]</h1>
+                    <p class="text-sm text-slate-500">@L["Audit access, promote collaboration and keep your workspace safe"]</p>
+                </div>
+            </div>
+
+            <dl class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                    <dt class="text-xs uppercase tracking-[0.3em] text-slate-500">@L["Total seats"]</dt>
+                    <dd class="mt-2 text-2xl font-semibold text-slate-900">@Model.Pagination.TotalCount</dd>
+                    <p class="text-xs text-slate-500">@L["Across all pages"]</p>
+                </div>
+                <div class="rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
+                    <dt class="text-xs uppercase tracking-[0.3em] text-emerald-600">@L["Active (this page)"]</dt>
+                    <dd class="mt-2 flex items-baseline gap-2 text-2xl font-semibold text-emerald-700">@pageActiveUsers <span class="text-sm font-medium text-emerald-600">@activeRatio%</span></dd>
+                    <p class="text-xs text-emerald-600">@L["Healthy activation"]</p>
+                </div>
+                <div class="rounded-2xl border border-rose-100 bg-rose-50 p-4">
+                    <dt class="text-xs uppercase tracking-[0.3em] text-rose-600">@L["Inactive (this page)"]</dt>
+                    <dd class="mt-2 text-2xl font-semibold text-rose-700">@pageInactiveUsers</dd>
+                    <p class="text-xs text-rose-600">@L["Review dormant users"]</p>
+                </div>
+                <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                    <dt class="text-xs uppercase tracking-[0.3em] text-slate-500">@L["Roles represented"]</dt>
+                    <dd class="mt-2 text-2xl font-semibold text-slate-900">@distinctRoles</dd>
+                    <p class="text-xs text-slate-500">@string.Format(L["{0} seats trending"], topRoleLabel)</p>
+                </div>
+            </dl>
+        </header>
+
+        @if (!string.IsNullOrWhiteSpace(successMessage) || !string.IsNullOrWhiteSpace(errorMessage))
+        {
+            <div class="grid gap-3 sm:grid-cols-2">
+                @if (!string.IsNullOrWhiteSpace(successMessage))
+                {
+                    <div class="rounded-2xl border border-emerald-100 bg-emerald-50 p-4 text-sm text-emerald-700">
+                        <p class="font-medium">@successMessage</p>
+                    </div>
+                }
+                @if (!string.IsNullOrWhiteSpace(errorMessage))
+                {
+                    <div class="rounded-2xl border border-rose-100 bg-rose-50 p-4 text-sm text-rose-700">
+                        <p class="font-medium">@errorMessage</p>
+                    </div>
+                }
+            </div>
+        }
+
+        <div class="space-y-5">
+            <section class="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div class="team-command-surface space-y-4">
+                    <div class="space-y-4">
+                        <div class="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
+                            <div class="space-y-2">
+                            <p class="text-xs font-semibold uppercase tracking-[0.28em] text-slate-500">@L["Directory"]</p>
+                                <h2 class="text-2xl font-semibold text-slate-900">@L["Team overview"]</h2>
+                                <p class="max-w-3xl text-base text-slate-600">@L["Use smart segments to isolate admins, active agents, or dormant seats in seconds."]</p>
+                            </div>
+                            <div class="command-top-actions">
+                                <button type="button" class="insights-trigger insights-trigger-top" data-open-insights-modal>
+                                    <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5v-9m0 9l-3-3m3 3l3-3M4.5 19.5h15" /></svg>
+                                    @L["Open insights"]
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="quick-filter-group" data-quick-filters>
+                            <button type="button" data-quick-filter data-role="Agent helpdesk" class="quick-filter">@L["Role.Admin"]</button>
+                            <button type="button" data-quick-filter data-role="Agent technique" class="quick-filter">@L["Role.agent"]</button>
+                            <button type="button" data-quick-filter data-status="active" class="quick-filter">@L["Only active"]</button>
+                            <button type="button" data-quick-filter data-status="inactive" class="quick-filter">@L["Only inactive"]</button>
+                            <button type="button" data-quick-reset class="quick-filter quick-filter-reset">@L["Reset"]</button>
+                        </div>
+                    </div>
+
+                    <form method="get" class="space-y-3" id="filters">
+                        <div class="premium-filter-grid">
+                            <div class="premium-field-group premium-search-group">
+                                <label for="users-query" class="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">@L["Search"].Value</label>
+                                <div class="premium-input-shell">
+                                    <svg class="h-4 w-4 text-slate-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0a7.5 7.5 0 10-10.61 0 7.5 7.5 0 0010.6 0z" /></svg>
+                                    <input id="users-query" type="text" name="query" value="@Model.Query" class="premium-text-input" placeholder="@L["Search name, email or role"]" />
+                                </div>
+                            </div>
+
+                            <div class="premium-field-group">
+                                <label for="users-role" class="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">@L["Role"].Value</label>
+                                <div class="premium-select-shell">
+                                    <select id="users-role" name="role" class="premium-select">
+                                        @{ var isAllRole = Model.RoleFilter?.Equals("all", StringComparison.OrdinalIgnoreCase) ?? true; }
+                                        <option value="all" selected="@(isAllRole)">@L["All roles"]</option>
+                                        @foreach (var roleOption in Model.AvailableRoles)
+                                        {
+                                            var isSelected = roleOption.Equals(Model.RoleFilter, StringComparison.OrdinalIgnoreCase);
+                                            <option value="@roleOption" selected="@(isSelected)">@L.TextOrDefault($"Role.{roleOption}", roleOption)</option>
+                                        }
+                                    </select>
+                                    <svg class="premium-select-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" /></svg>
+                                </div>
+                            </div>
+
+                            <div class="premium-field-group">
+                                <label for="users-status" class="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">@L["Status"].Value</label>
+                                <div class="premium-select-shell">
+                                    <select id="users-status" name="status" class="premium-select">
+                                        @{ var isAllStatus = Model.StatusFilter?.Equals("all", StringComparison.OrdinalIgnoreCase) ?? true; }
+                                        @{ var isActiveStatus = Model.StatusFilter?.Equals("active", StringComparison.OrdinalIgnoreCase) == true; }
+                                        @{ var isInactiveStatus = Model.StatusFilter?.Equals("inactive", StringComparison.OrdinalIgnoreCase) == true; }
+                                        <option value="all" selected="@(isAllStatus)">@L["All statuses"]</option>
+                                        <option value="active" selected="@(isActiveStatus)">@L["Active"]</option>
+                                        <option value="inactive" selected="@(isInactiveStatus)">@L["Inactive"]</option>
+                                    </select>
+                                    <svg class="premium-select-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" /></svg>
+                                </div>
+                            </div>
+
+                            <div class="premium-actions">
+                                <button type="submit" class="filter-apply-btn">@L["Apply filters"]</button>
+                                <button type="button" class="create-user-btn" data-open-user-modal>
+                                    <svg class="mr-1.5 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                                    @L["Create user"]
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="rounded-2xl border border-slate-100">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full text-sm text-slate-700">
+                            <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+                                <tr>
+                                    <th class="px-4 py-3">@L["User"]</th>
+                                    <th class="px-4 py-3">@L["Roles"]</th>
+                                    <th class="px-4 py-3">@L["Created"]</th>
+                                    <th class="px-4 py-3">@L["Status"]</th>
+                                    <th class="px-4 py-3 text-right">@L["Actions"]</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 bg-white">
+                                @if (pageHasUsers)
+                                {
+                                    foreach (var user in pageUsers)
+                                    {
+                                        var primaryRole = user.Roles.FirstOrDefault() ?? "Utilisateur";
+                                        <tr class="transition-all duration-200 hover:bg-slate-50">
+                                            <td class="px-4 py-3">
+                                                <div class="flex items-center gap-3">
+                                                    <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-xs font-semibold text-white">
+                                                        @AvatarInitials(user.FullName)
+                                                    </div>
+                                                    <div>
+                                                        <p class="font-semibold text-slate-900">@user.FullName</p>
+                                                        <p class="text-xs text-slate-500">@user.Email</p>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="px-4 py-3">
+                                                <div class="flex flex-wrap gap-2">
+                                                    @foreach (var roleName in user.Roles)
+                                                    {
+                                                        <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold @RoleBadgeClass(roleName)">@L.TextOrDefault($"Role.{roleName}", roleName)</span>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td class="px-4 py-3 text-xs text-slate-500">@user.CreatedAtUtc.ToLocalTime().ToString("MMM dd, yyyy")</td>
+                                            <td class="px-4 py-3">
+                                                <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold @StatusBadgeClass(user.IsActive)">@L[user.IsActive ? "Active" : "Inactive"]</span>
+                                            </td>
+                                            <td class="px-4 py-3 text-right">
+                                                <div class="relative inline-block text-left" data-action-menu>
+                                                    <button type="button" class="rounded-xl border border-slate-200 p-2.5 text-slate-500 transition hover:border-slate-300 hover:text-slate-900" data-action-menu-trigger>
+                                                        <span class="sr-only">@L["Open menu"]</span>
+                                                        <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" /></svg>
+                                                    </button>
+                                                    <div class="action-menu" data-action-menu-panel>
+                                                        <button type="button" class="action-menu-item" data-edit-user data-id="@user.Id" data-name="@user.FullName" data-email="@user.Email" data-role="@primaryRole" data-status="@(user.IsActive ? "active" : "inactive")">@L["Edit profile"]</button>
+                                                        <form asp-action="ToggleStatus" method="post">
+                                                            @Html.AntiForgeryToken()
+                                                            <input type="hidden" name="id" value="@user.Id" />
+                                                            <input type="hidden" name="activate" value="@(!user.IsActive)" />
+                                                            <button type="submit" class="action-menu-item">@(user.IsActive ? L["Disable"] : L["Enable"])</button>
+                                                        </form>
+                                                        <button type="button" class="action-menu-item text-rose-600" data-delete-user data-id="@user.Id" data-name="@user.FullName">@L["Delete"]</button>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="5" class="px-6 py-12 text-center text-sm text-slate-500">
+                                            <div class="flex flex-col items-center gap-3">
+                                                <div class="rounded-full bg-slate-100 p-4 text-slate-400">
+                                                    <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.25a7.5 7.5 0 0115 0v.75H4.5v-.75z" /></svg>
+                                                </div>
+                                                <p class="font-medium">@L["No profiles match your filters"]</p>
+                                                <button type="button" class="text-sm font-semibold text-indigo-600 underline" data-open-user-modal>@L["Create the first teammate"]</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                @if (Model.Pagination.TotalPages > 1)
+                {
+                    <div class="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 text-sm text-slate-600 md:flex-row md:items-center md:justify-between">
+                        <p class="font-medium">@string.Format(L["Showing {0}-{1} of {2}"], ((Model.Pagination.Page - 1) * Model.Pagination.PageSize) + 1, Math.Min(Model.Pagination.Page * Model.Pagination.PageSize, Model.Pagination.TotalCount), Model.Pagination.TotalCount)</p>
+                        <div class="flex items-center gap-2">
+                            <a class="pager @(Model.Pagination.Page == 1 ? "disabled" : string.Empty)" href="@Url.Action("Index", new { page = Math.Max(1, Model.Pagination.Page - 1), query = Model.Query, role = Model.RoleFilter, status = Model.StatusFilter })">@L["Prev"]</a>
+                            <span class="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">@Model.Pagination.Page / @Model.Pagination.TotalPages</span>
+                            <a class="pager @(Model.Pagination.Page == Model.Pagination.TotalPages ? "disabled" : string.Empty)" href="@Url.Action("Index", new { page = Math.Min(Model.Pagination.TotalPages, Model.Pagination.Page + 1), query = Model.Query, role = Model.RoleFilter, status = Model.StatusFilter })">@L["Next"]</a>
+                        </div>
+                    </div>
+                }
+            </section>
+        </div>
+    </div>
+</div>
+
+<div class="modal hidden" id="insights-modal" aria-hidden="true">
+    <div class="modal-panel max-w-lg">
+        <div class="flex items-start justify-between">
+            <div>
+                <p class="text-xs uppercase tracking-[0.3em] text-slate-400">@L["Insights"]</p>
+                <h2 class="text-xl font-semibold text-slate-900">@L["Stay in control"]</h2>
+            </div>
+            <button type="button" class="icon-button" data-close-insights-modal>
+                <span class="sr-only">@L["Close"]</span>
+                <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+        </div>
+        <p class="mt-4 text-sm leading-relaxed text-slate-600">@L["Every teammate inherits role-based automation. Keep access lean and reduce SLA breaches by pruning inactive seats and centralizing approvals."]</p>
+        <div class="mt-5 rounded-xl border border-slate-100 bg-slate-50/90 p-4">
+            <p class="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">@L["Quick actions"]</p>
+            <ul class="mt-3 space-y-3 text-sm text-slate-600">
+                <li class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-emerald-500"></span>@L["Promote top performers to Admin"]</li>
+                <li class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-sky-500"></span>@L["Rotate agent licenses on inactive profiles"]</li>
+                <li class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-rose-500"></span>@L["Export user list for audits"]</li>
+            </ul>
+        </div>
+        <div class="mt-6 flex justify-end">
+            <button type="button" class="secondary-pill" data-close-insights-modal>@L["Close"]</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal hidden" id="user-modal" aria-hidden="true">
+    <div class="modal-panel max-w-lg">
+        <div class="flex items-start justify-between">
+            <div>
+                <p class="text-xs uppercase tracking-[0.3em] text-slate-400">@L["Teammate"]</p>
+                <h2 class="text-xl font-semibold text-slate-900" data-user-modal-title>@L["Invite user"]</h2>
+            </div>
+            <button type="button" class="icon-button" data-close-user-modal>
+                <span class="sr-only">@L["Close"]</span>
+                <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+        </div>
+        <form asp-action="Save" method="post" class="mt-6 space-y-4" id="user-form">
+            @Html.AntiForgeryToken()
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="ModelOnly" class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"></div>
+            }
+            <input type="hidden" asp-for="Form.Id" id="user-id" />
+            <div>
+                <label class="modal-label">@L["Full Name"]</label>
+                <input class="modal-input" asp-for="Form.FullName" id="user-name" required />
+                <span asp-validation-for="Form.FullName" class="mt-1 block text-xs font-medium text-rose-600"></span>
+            </div>
+            <div>
+                <label class="modal-label">@L["Email"]</label>
+                <input type="email" class="modal-input" asp-for="Form.Email" id="user-email" required />
+                <span asp-validation-for="Form.Email" class="mt-1 block text-xs font-medium text-rose-600"></span>
+            </div>
+            <div>
+                <label class="modal-label">@L["Role"]</label>
+                <select class="modal-input" asp-for="Form.Role" id="user-role">
+                    @foreach (var roleOption in Model.AvailableRoles)
+                    {
+                        <option value="@roleOption">@L.TextOrDefault($"Role.{roleOption}", roleOption)</option>
+                    }
+                </select>
+                <span asp-validation-for="Form.Role" class="mt-1 block text-xs font-medium text-rose-600"></span>
+            </div>
+            <div class="flex items-center justify-between">
+                <label class="modal-label">@L["Status"]</label>
+                <label class="relative inline-flex cursor-pointer items-center">
+                    <input type="checkbox" asp-for="Form.IsActive" id="user-status" class="peer sr-only" />
+                    <span class="h-6 w-11 rounded-full bg-slate-200 transition peer-checked:bg-emerald-500"></span>
+                    <span class="ml-2 text-sm font-medium text-slate-600" data-status-label>@L["Active"]</span>
+                </label>
+            </div>
+            <div>
+                <label class="modal-label">@L["Password"]</label>
+                <input type="password" class="modal-input" asp-for="Form.Password" id="user-password" placeholder="********" minlength="8" />
+                <span asp-validation-for="Form.Password" class="mt-1 block text-xs font-medium text-rose-600"></span>
+                <p class="mt-1 text-xs text-slate-400" id="user-password-help">@L["Use at least 8 characters."]</p>
+            </div>
+            <div class="flex justify-end gap-3 pt-4">
+                <button type="button" class="secondary-pill" data-close-user-modal>@L["Cancel"]</button>
+                <button type="submit" class="primary-pill">@L["Save"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal hidden" id="delete-modal" aria-hidden="true">
+    <div class="modal-panel max-w-md">
+        <div class="flex items-start justify-between">
+            <div>
+                <p class="text-xs uppercase tracking-[0.3em] text-rose-400">@L["Sensitive"]</p>
+                <h2 class="text-xl font-semibold text-slate-900">@L["Delete user"]</h2>
+            </div>
+            <button type="button" class="icon-button" data-close-delete-modal>
+                <span class="sr-only">@L["Close"]</span>
+                <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+        </div>
+        <p class="mt-4 text-sm text-slate-500" id="delete-body">@L["This action cannot be undone."]</p>
+        <form asp-action="Delete" method="post" class="mt-6" id="delete-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" id="delete-user-id" />
+            <div class="flex justify-end gap-3">
+                <button type="button" class="secondary-pill" data-close-delete-modal>@L["Cancel"]</button>
+                <button type="submit" class="primary-pill bg-rose-600 text-white hover:bg-rose-500">@L["Delete"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    (() => {
+        const deletePrompt = '@L["Are you sure you want to delete"]';
+        const byId = (id) => document.getElementById(id);
+        const insightsModal = byId('insights-modal');
+        const userModal = byId('user-modal');
+        const deleteModal = byId('delete-modal');
+        const form = byId('user-form');
+        const passwordInput = byId('user-password');
+        const passwordHelp = byId('user-password-help');
+        const statusLabel = document.querySelector('[data-status-label]');
+        const filtersForm = document.getElementById('filters');
+        const hasValidationErrors = @(!ViewData.ModelState.IsValid ? "true" : "false");
+
+        const syncQuickFilters = () => {
+            const roleValue = filtersForm.querySelector('[name="role"]')?.value?.toLowerCase() || 'all';
+            const statusValue = filtersForm.querySelector('[name="status"]')?.value?.toLowerCase() || 'all';
+            const queryValue = filtersForm.querySelector('[name="query"]')?.value?.trim() || '';
+
+            document.querySelectorAll('[data-quick-filter]').forEach(btn => {
+                const roleMatch = btn.dataset.role && btn.dataset.role.toLowerCase() === roleValue;
+                const statusMatch = btn.dataset.status && btn.dataset.status.toLowerCase() === statusValue;
+                btn.classList.toggle('is-active', !!(roleMatch || statusMatch));
+            });
+
+            const resetButton = document.querySelector('[data-quick-reset]');
+            const hasAnyFilter = roleValue !== 'all' || statusValue !== 'all' || queryValue.length > 0;
+            resetButton?.classList.toggle('is-attention', hasAnyFilter);
+        };
+
+        const setCreateMode = () => {
+            passwordInput.required = true;
+            passwordHelp.textContent = '@L["Password is required for new users (min 8 chars)."]';
+        };
+
+        const setEditMode = () => {
+            passwordInput.required = false;
+            passwordHelp.textContent = '@L["Leave blank to keep current password."]';
+        };
+
+        const openModal = (element) => {
+            element?.classList.remove('hidden');
+            element?.classList.add('open');
+        };
+        const closeModal = (element) => {
+            element?.classList.remove('open');
+            element?.classList.add('hidden');
+        };
+
+        document.querySelectorAll('[data-open-user-modal]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                form.reset();
+                byId('user-id').value = '';
+                byId('user-email').readOnly = false;
+                passwordInput.value = '';
+                statusLabel.textContent = '@L["Active"]';
+                document.querySelector('[data-user-modal-title]').textContent = '@L["Invite user"]';
+                setCreateMode();
+                openModal(userModal);
+            });
+        });
+
+        document.querySelectorAll('[data-open-insights-modal]').forEach(btn => {
+            btn.addEventListener('click', () => openModal(insightsModal));
+        });
+
+        document.querySelectorAll('[data-close-insights-modal]').forEach(btn => {
+            btn.addEventListener('click', () => closeModal(insightsModal));
+        });
+
+        document.querySelectorAll('[data-close-user-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(userModal)));
+        document.querySelectorAll('[data-close-delete-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(deleteModal)));
+
+        document.querySelectorAll('[data-edit-user]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                byId('user-id').value = btn.dataset.id;
+                byId('user-name').value = btn.dataset.name || '';
+                byId('user-email').value = btn.dataset.email || '';
+                byId('user-email').readOnly = true;
+                byId('user-role').value = btn.dataset.role || 'Customer';
+                const isActive = btn.dataset.status === 'active';
+                const statusInput = byId('user-status');
+                statusInput.checked = isActive;
+                passwordInput.value = '';
+                statusLabel.textContent = isActive ? '@L["Active"]' : '@L["Inactive"]';
+                document.querySelector('[data-user-modal-title]').textContent = '@L["Edit user"]';
+                setEditMode();
+                openModal(userModal);
+            });
+        });
+
+        document.querySelectorAll('[data-delete-user]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                byId('delete-user-id').value = btn.dataset.id;
+                byId('delete-body').textContent = `${deletePrompt} ${btn.dataset.name}?`;
+                openModal(deleteModal);
+            });
+        });
+
+        document.querySelectorAll('[data-action-menu]').forEach(wrapper => {
+            const trigger = wrapper.querySelector('[data-action-menu-trigger]');
+            const panel = wrapper.querySelector('[data-action-menu-panel]');
+            trigger?.addEventListener('click', (event) => {
+                event.stopPropagation();
+                document.querySelectorAll('[data-action-menu-panel]').forEach(other => {
+                    if (other !== panel)
+                    {
+                        other.classList.remove('open');
+                    }
+                });
+                panel?.classList.toggle('open');
+            });
+        });
+
+        document.addEventListener('click', (event) => {
+            if (!event.target.closest('[data-action-menu]'))
+            {
+                document.querySelectorAll('[data-action-menu-panel]').forEach(panel => panel.classList.remove('open'));
+            }
+        });
+
+        document.querySelectorAll('[data-quick-filter]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (btn.dataset.role)
+                {
+                    filtersForm.querySelector('[name="role"]').value = btn.dataset.role;
+                }
+                if (btn.dataset.status)
+                {
+                    filtersForm.querySelector('[name="status"]').value = btn.dataset.status;
+                }
+                syncQuickFilters();
+                filtersForm.submit();
+            });
+        });
+
+        document.querySelector('[data-quick-reset]')?.addEventListener('click', () => {
+            filtersForm.querySelector('[name="role"]').value = 'all';
+            filtersForm.querySelector('[name="status"]').value = 'all';
+            filtersForm.querySelector('[name="query"]').value = '';
+            syncQuickFilters();
+            filtersForm.submit();
+        });
+
+        filtersForm.querySelector('[name="role"]')?.addEventListener('change', syncQuickFilters);
+        filtersForm.querySelector('[name="status"]')?.addEventListener('change', syncQuickFilters);
+        filtersForm.querySelector('[name="query"]')?.addEventListener('input', syncQuickFilters);
+
+        if (hasValidationErrors)
+        {
+            if (byId('user-id').value)
+            {
+                setEditMode();
+                byId('user-email').readOnly = true;
+                document.querySelector('[data-user-modal-title]').textContent = '@L["Edit user"]';
+            }
+            else
+            {
+                setCreateMode();
+                byId('user-email').readOnly = false;
+                document.querySelector('[data-user-modal-title]').textContent = '@L["Invite user"]';
+            }
+
+            statusLabel.textContent = byId('user-status').checked ? '@L["Active"]' : '@L["Inactive"]';
+            openModal(userModal);
+        }
+        else
+        {
+            setCreateMode();
+        }
+
+        syncQuickFilters();
+    })();
+</script>
+
+<style>
+    .team-command-surface {
+        border-radius: 1.1rem;
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        background:
+            radial-gradient(circle at 8% 12%, rgba(14, 165, 233, 0.12), transparent 38%),
+            radial-gradient(circle at 92% 88%, rgba(16, 185, 129, 0.12), transparent 40%),
+            linear-gradient(145deg, #f8fafc 0%, #ffffff 55%, #f1f5f9 100%);
+        padding: 1.35rem;
+        min-height: 15.5rem;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 16px 30px rgba(15, 23, 42, 0.07);
+        animation: filterSurfaceIn 380ms ease-out;
+    }
+    .quick-filter-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.62rem;
+    }
+    .command-top-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+    }
+    .quick-filter {
+        border-radius: 9999px;
+        border: 1px solid rgba(71, 85, 105, 0.22);
+        background: rgba(255, 255, 255, 0.85);
+        padding: 0.34rem 0.86rem;
+        font-size: 0.76rem;
+        letter-spacing: 0.02em;
+        font-weight: 600;
+        color: color-mix(in srgb, var(--app-text) 86%, transparent);
+        transition: all 0.2s ease, transform 0.2s ease;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+    }
+    .quick-filter:hover {
+        border-color: rgba(14, 165, 233, 0.45);
+        color: var(--app-text);
+        background: var(--app-surface);
+        box-shadow: 0 8px 16px rgba(15, 23, 42, 0.08);
+        transform: translateY(-1px);
+    }
+    .quick-filter.is-active {
+        border-color: rgba(2, 132, 199, 0.38);
+        color: #0c4a6e;
+        background: linear-gradient(135deg, rgba(224, 242, 254, 0.98), rgba(209, 250, 229, 0.9));
+        box-shadow: 0 10px 18px rgba(14, 165, 233, 0.12);
+    }
+    .quick-filter-reset {
+        color: #475569;
+    }
+    .quick-filter-reset.is-attention {
+        border-color: rgba(234, 88, 12, 0.38);
+        color: #9a3412;
+        background: rgba(255, 237, 213, 0.88);
+    }
+    .premium-filter-grid {
+        display: grid;
+        gap: 0.9rem;
+        align-items: end;
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .premium-field-group {
+        min-width: 0;
+    }
+    .premium-search-group {
+        grid-column: 1 / -1;
+    }
+    .premium-input-shell,
+    .premium-select-shell {
+        margin-top: 0.45rem;
+        position: relative;
+        display: flex;
+        align-items: center;
+        border-radius: 0.88rem;
+        border: 1px solid rgba(148, 163, 184, 0.38);
+        background: rgba(255, 255, 255, 0.94);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .premium-input-shell {
+        gap: 0.55rem;
+        padding: 0 0.75rem;
+        height: 2.7rem;
+    }
+    .premium-input-shell:focus-within,
+    .premium-select-shell:focus-within {
+        border-color: rgba(14, 116, 144, 0.55);
+        box-shadow: 0 0 0 3px rgba(103, 232, 249, 0.2);
+    }
+    .premium-text-input,
+    .premium-select {
+        width: 100%;
+        border: none;
+        background: transparent;
+        color: var(--app-text);
+        font-size: 0.9rem;
+        font-weight: 500;
+        outline: none;
+    }
+    .premium-text-input::placeholder {
+        color: #94a3b8;
+    }
+    .premium-select-shell {
+        height: 2.7rem;
+        padding-right: 2rem;
+    }
+    .premium-select {
+        appearance: none;
+        padding: 0 0.8rem;
+    }
+    .premium-select-icon {
+        position: absolute;
+        right: 0.7rem;
+        width: 1rem;
+        height: 1rem;
+        color: #64748b;
+        pointer-events: none;
+    }
+    .premium-actions {
+        display: grid;
+        gap: 0.55rem;
+        grid-template-columns: 1fr;
+    }
+    .filter-apply-btn,
+    .create-user-btn {
+        border-radius: 0.88rem;
+        padding: 0.68rem 0.95rem;
+        font-size: 0.84rem;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .filter-apply-btn {
+        border: 1px solid rgba(71, 85, 105, 0.25);
+        color: #1f2937;
+        background: var(--app-surface);
+        box-shadow: 0 7px 14px rgba(15, 23, 42, 0.05);
+    }
+    .filter-apply-btn:hover {
+        border-color: rgba(14, 116, 144, 0.45);
+        color: #0e7490;
+        transform: translateY(-1px);
+    }
+    .create-user-btn {
+        border: 1px solid rgba(12, 74, 110, 0.25);
+        color: #f8fafc;
+        background: linear-gradient(135deg, #0f766e 0%, #0e7490 55%, #0369a1 100%);
+        box-shadow: 0 12px 20px rgba(14, 116, 144, 0.24);
+    }
+    .create-user-btn:hover {
+        filter: brightness(1.05);
+        transform: translateY(-1px);
+        box-shadow: 0 16px 26px rgba(14, 116, 144, 0.28);
+    }
+    .filter-apply-btn:focus-visible,
+    .create-user-btn:focus-visible,
+    .quick-filter:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.28);
+    }
+
+    .insights-trigger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        border-radius: 0.9rem;
+        border: 1px solid rgba(14, 116, 144, 0.28);
+        color: #f8fafc;
+        background: linear-gradient(135deg, #155e75, #0e7490);
+        padding: 0.62rem 0.9rem;
+        font-size: 0.83rem;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        box-shadow: 0 12px 20px rgba(14, 116, 144, 0.22);
+        transition: all 0.2s ease;
+    }
+    .insights-trigger-top {
+        min-width: 12rem;
+    }
+    .insights-trigger:hover {
+        filter: brightness(1.05);
+        transform: translateY(-1px);
+    }
+    .insights-trigger:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(103, 232, 249, 0.3);
+    }
+
+    @@media (min-width: 900px) {
+        .premium-filter-grid {
+            grid-template-columns: minmax(0, 1.55fr) minmax(170px, 0.75fr) minmax(170px, 0.75fr) minmax(210px, auto);
+        }
+        .premium-search-group {
+            grid-column: auto;
+        }
+        .premium-actions {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 640px) {
+        .insights-trigger-top {
+            width: 100%;
+        }
+    }
+
+    @@keyframes filterSurfaceIn {
+        from {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .action-menu {
+        position: absolute;
+        right: 0;
+        z-index: 20;
+        display: none;
+        margin-top: 0.5rem;
+        width: 10rem;
+        border-radius: 0.9rem;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        background: var(--app-surface);
+        box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+        padding: 0.25rem;
+    }
+    .action-menu.open {
+        display: block;
+    }
+    .action-menu-item {
+        display: block;
+        width: 100%;
+        padding: 0.65rem 0.85rem;
+        text-align: left;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #475569;
+        border-radius: 0.65rem;
+        transition: background 0.2s ease;
+    }
+    .action-menu-item:hover {
+        background: rgba(15, 23, 42, 0.05);
+    }
+    .modal {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: rgba(15, 23, 42, 0.5);
+        padding: 1.5rem;
+    }
+    .modal.open {
+        display: flex;
+    }
+    .hidden {
+        display: none !important;
+    }
+    .modal-panel {
+        width: 100%;
+        border-radius: 1.25rem;
+        background: var(--app-surface);
+        padding: 1.5rem;
+        box-shadow: 0 35px 60px rgba(15, 23, 42, 0.15);
+    }
+    .modal-label {
+        display: block;
+        font-size: 0.68rem;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: #94a3b8;
+        font-weight: 600;
+    }
+    .modal-input {
+        margin-top: 0.4rem;
+        width: 100%;
+        border-radius: 0.85rem;
+        border: 1px solid var(--app-border);
+        background: #f8fafc;
+        padding: 0.6rem 1rem;
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: var(--app-text);
+    }
+    .primary-pill {
+        border-radius: 9999px;
+        background: #4f46e5;
+        color: #fff;
+        font-weight: 600;
+        padding: 0.55rem 1.3rem;
+        transition: background 0.2s ease;
+    }
+    .primary-pill:hover {
+        background: #4338ca;
+    }
+    .secondary-pill {
+        border-radius: 9999px;
+        border: 1px solid var(--app-border);
+        font-weight: 600;
+        color: #475569;
+        padding: 0.55rem 1.3rem;
+    }
+    .icon-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: 9999px;
+        border: 1px solid var(--app-border);
+        color: #94a3b8;
+        transition: all 0.2s ease;
+    }
+    .icon-button:hover {
+        color: var(--app-text);
+        border-color: #cbd5f5;
+    }
+    .pager {
+        border-radius: 9999px;
+        border: 1px solid rgba(15, 23, 42, 0.15);
+        padding: 0.3rem 0.85rem;
+        font-weight: 600;
+        color: var(--app-text);
+        transition: all 0.2s ease;
+    }
+    .pager:hover {
+        background: #e0e7ff;
+        border-color: #c7d2fe;
+        color: #312e81;
+    }
+    .pager.disabled {
+        pointer-events: none;
+        color: #cbd5f5;
+        border-color: rgba(203, 213, 225, 0.5);
+        background: transparent;
+    }
+</style>
+
+@functions {
+    private static string AvatarInitials(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return "SS";
+        }
+
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return string.Concat(parts.Take(2).Select(p => char.ToUpperInvariant(p[0])));
+    }
+
+    private static string RoleBadgeClass(string role)
+    {
+        return role switch
+        {
+            "Agent helpdesk" => "bg-rose-50 text-rose-600",
+            "Agent technique" => "bg-sky-50 text-sky-600",
+            _ => "bg-slate-50 text-slate-700"
+        };
+    }
+
+    private static string StatusBadgeClass(bool isActive)
+    {
+        return isActive
+            ? "bg-emerald-50 text-emerald-600"
+            : "bg-rose-50 text-rose-600";
+    }
+}

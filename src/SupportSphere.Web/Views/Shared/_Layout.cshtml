@@ -1,0 +1,164 @@
+@using System.Globalization
+@using Microsoft.Extensions.Localization
+@using SupportSphere.Application.Abstractions.Security
+@using SupportSphere.Web
+@inject ICurrentUserContext CurrentUser
+@inject IStringLocalizer<SharedResource> Localizer
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var currentDisplayName = string.IsNullOrWhiteSpace(CurrentUser.DisplayName) ? CurrentUser.Email : CurrentUser.DisplayName;
+    if (string.IsNullOrWhiteSpace(currentDisplayName))
+    {
+        currentDisplayName = Localizer["Guest User"].Value;
+    }
+
+    var avatarSeed = !string.IsNullOrWhiteSpace(currentDisplayName) ? currentDisplayName : CurrentUser.Email;
+    var avatarInitial = !string.IsNullOrWhiteSpace(avatarSeed) ? char.ToUpperInvariant(avatarSeed[0]).ToString() : "U";
+    var currentEmail = isAuthenticated && !string.IsNullOrWhiteSpace(CurrentUser.Email)
+        ? CurrentUser.Email
+        : Localizer["Not signed in"].Value;
+    var accessLabel = !isAuthenticated
+        ? Localizer["Guest Access"].Value
+        : CurrentUser.IsInRole("Agent helpdesk")
+            ? Localizer["Admin Access"].Value
+            : CurrentUser.IsInRole("Agent technique")
+                ? Localizer["agent Access"].Value
+                : Localizer["Customer Access"].Value;
+}
+<!DOCTYPE html>
+<html lang="@CultureInfo.CurrentUICulture.Name" data-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SupportSphere</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <script>
+        tailwind = {
+            config: {
+                corePlugins: {
+                    preflight: false
+                }
+            }
+        };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/SupportSphere.Web.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="app-sidebar">
+            <a asp-area="" asp-controller="Tickets" asp-action="Index" class="brand-link">
+                <span class="brand-dot"></span>
+                <span class="brand-text">SupportSphere</span>
+            </a>
+            <nav class="sidebar-nav">
+                @if (CurrentUser.IsInRole("Agent helpdesk"))
+                {
+                    <a class="sidebar-link nav-icon-only @(currentController == "Dashboard" ? "active" : string.Empty)" asp-area="" asp-controller="Dashboard" asp-action="Index" aria-label="@Localizer["Dashboard"]" data-nav-title="@Localizer["Dashboard"]"><i class="bi bi-grid"></i><span class="nav-label">@Localizer["Dashboard"]</span></a>
+                }
+                <a class="sidebar-link nav-icon-only @(currentController == "Tickets" ? "active" : string.Empty)" asp-area="" asp-controller="Tickets" asp-action="Index" aria-label="@Localizer["Tickets"]" data-nav-title="@Localizer["Tickets"]"><i class="bi bi-ticket-perforated"></i><span class="nav-label">@Localizer["Tickets"]</span></a>
+                @if (CurrentUser.IsInRole("Agent helpdesk") || CurrentUser.IsInRole("Agent technique"))
+                {
+                    <a class="sidebar-link nav-icon-only @(currentController == "AgentWorkspace" && currentAction == "Index" ? "active" : string.Empty)" asp-area="" asp-controller="AgentWorkspace" asp-action="Index" aria-label="@Localizer["agent Workspace"]" data-nav-title="@Localizer["agent Workspace"]"><i class="bi bi-columns-gap"></i><span class="nav-label">@Localizer["agent Workspace"]</span></a>
+                }
+                <a class="sidebar-link nav-icon-only @(currentController == "AgentWorkspace" && currentAction == "Chatbot" ? "active" : string.Empty)" asp-area="" asp-controller="AgentWorkspace" asp-action="Chatbot" aria-label="@Localizer["AI Chatbot"]" data-nav-title="@Localizer["AI Chatbot"]"><i class="bi bi-robot"></i><span class="nav-label">@Localizer["AI Chatbot"]</span></a>
+                <a class="sidebar-link nav-icon-only @(currentController == "KnowledgeBase" ? "active" : string.Empty)" asp-area="" asp-controller="KnowledgeBase" asp-action="Index" aria-label="@Localizer["Knowledge Base"]" data-nav-title="@Localizer["Knowledge Base"]"><i class="bi bi-journal-richtext"></i><span class="nav-label">@Localizer["Knowledge Base"]</span></a>
+                @if (CurrentUser.IsInRole("Agent helpdesk") || CurrentUser.IsInRole("Agent technique"))
+                {
+                    <a class="sidebar-link nav-icon-only @(currentController == "Automation" ? "active" : string.Empty)" asp-area="" asp-controller="Automation" asp-action="Index" aria-label="@Localizer["Automation"]" data-nav-title="@Localizer["Automation"]"><i class="bi bi-lightning-charge"></i><span class="nav-label">@Localizer["Automation"]</span></a>
+                }
+                @if (CurrentUser.IsInRole("Agent helpdesk"))
+                {
+                    <a class="sidebar-link nav-icon-only @(currentController == "SlaSettings" ? "active" : string.Empty)" asp-area="" asp-controller="SlaSettings" asp-action="Index" aria-label="@Localizer["SLA Settings"]" data-nav-title="@Localizer["SLA Settings"]"><i class="bi bi-sliders"></i><span class="nav-label">@Localizer["SLA Settings"]</span></a>
+                }
+                <a class="sidebar-link nav-icon-only @(currentController == "Reports" ? "active" : string.Empty)" asp-area="" asp-controller="Reports" asp-action="Index" aria-label="@Localizer["Reports"]" data-nav-title="@Localizer["Reports"]"><i class="bi bi-bar-chart"></i><span class="nav-label">@Localizer["Reports"]</span></a>
+                @if (CurrentUser.IsInRole("Agent helpdesk") || CurrentUser.IsInRole("Agent technique"))
+                {
+                    <a class="sidebar-link nav-icon-only @(currentController == "UserManagement" ? "active" : string.Empty)" asp-area="" asp-controller="UserManagement" asp-action="Index" aria-label="@Localizer["User Management"]" data-nav-title="@Localizer["User Management"]"><i class="bi bi-people"></i><span class="nav-label">@Localizer["User Management"]</span></a>
+                }
+            </nav>
+
+            <div class="sidebar-profile dropdown">
+                <button class="profile-trigger" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="@Localizer["Open menu"]">
+                    <span class="profile-avatar">@avatarInitial</span>
+                    <span class="profile-access-chip">@accessLabel</span>
+                </button>
+
+                <div class="dropdown-menu profile-menu shadow-lg border-0">
+                    <div class="profile-menu-header">
+                        <div class="profile-menu-avatar">@avatarInitial</div>
+                        <div>
+                            <div class="profile-menu-name">@currentDisplayName</div>
+                            <div class="profile-menu-email">@currentEmail</div>
+                            <span class="profile-menu-access">@accessLabel</span>
+                        </div>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-item-text profile-menu-row">
+                        <span><i class="bi bi-moon-stars me-2"></i>@Localizer["Dark mode"]</span>
+                        <div class="form-check form-switch m-0">
+                            <input class="form-check-input" type="checkbox" id="theme-toggle-inline" aria-label="@Localizer["Toggle dark mode"]" />
+                        </div>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    @if (isAuthenticated)
+                    {
+                        <a class="dropdown-item" asp-area="Identity" asp-page="/Account/Manage/Index"><i class="bi bi-person-circle me-2"></i>@Localizer["Account"]</a>
+                        <a class="dropdown-item" asp-area="" asp-controller="KnowledgeBase" asp-action="Index"><i class="bi bi-journal-richtext me-2"></i>@Localizer["Knowledge Base"]</a>
+
+                        <div class="dropdown-divider"></div>
+
+                        <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                            <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>@Localizer["Logout"]</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="dropdown-item" asp-area="Identity" asp-page="/Account/Login"><i class="bi bi-box-arrow-in-right me-2"></i>@Localizer["Login"]</a>
+                        <a class="dropdown-item" asp-area="Identity" asp-page="/Account/Register"><i class="bi bi-person-plus me-2"></i>@Localizer["Register"]</a>
+                    }
+                </div>
+            </div>
+        </aside>
+
+        <div class="app-main">
+            <header class="app-topbar">
+                <div>
+                    <h1 class="topbar-title">@ViewData["Title"]</h1>
+                </div>
+                <div class="topbar-actions">
+                    @if (!isAuthenticated)
+                    {
+                        <a class="btn btn-sm btn-outline-primary rounded-pill px-3" asp-area="Identity" asp-page="/Account/Login">@Localizer["Login"]</a>
+                        <a class="btn btn-sm btn-primary rounded-pill px-3" asp-area="Identity" asp-page="/Account/Register">@Localizer["Register"]</a>
+                    }
+                </div>
+            </header>
+
+            <main class="page-content">
+                <partial name="_Flash" />
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

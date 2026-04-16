@@ -1,0 +1,40 @@
+@{
+    ViewData["Title"] = "SupportSphere";
+}
+
+<section class="hero-panel mb-4">
+    <div class="hero-content">
+        <span class="hero-badge">@L["Production-ready Helpdesk SaaS"]</span>
+        <h1>@L["SupportSphere unifies ticketing, automation, AI assist, and knowledge ops."]</h1>
+        <p>@L["Run a modern multi-channel support organization with SLA controls, role-based workspaces, analytics dashboards, API-first integration, and in-app automation workflows."]</p>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-primary rounded-pill px-4" asp-area="Identity" asp-page="/Account/Login">@L["Open Workspace"]</a>
+            <a class="btn btn-outline-secondary rounded-pill px-4" asp-controller="KnowledgeBase" asp-action="Index">@L["Browse Help Center"]</a>
+        </div>
+    </div>
+    <div class="hero-cards">
+
+    </div>
+</section>
+
+<section class="row g-3">
+    <div class="col-md-4">
+        <div class="card card-panel h-100 p-3">
+            <h5>@L["Ticket Command Center"]</h5>
+            <p class="mb-0">@L["Track priority, status, ownership, timeline history, attachments, and collaboration in one streamlined interface."]</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card card-panel h-100 p-3">
+            <h5>@L["Rule & AI Copilot"]</h5>
+            <p class="mb-0">@L["Auto-triage incoming issues, suggest tags and replies, and enforce operational rules with no-reply SLA reminders."]</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card card-panel h-100 p-3">
+            <h5>@L["Customer Self-Service"]</h5>
+            <p class="mb-0">@L["Knowledge base with markdown authoring, article ratings, version history, and searchable documentation analytics."]</p>
+        </div>
+    </div>
+</section>
+

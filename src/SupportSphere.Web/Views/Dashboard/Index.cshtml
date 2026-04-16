@@ -1,0 +1,285 @@
+@using System.Text.Json
+@using Microsoft.Extensions.Localization
+@using SupportSphere.Web
+@model SupportSphere.Web.ViewModels.Dashboard.DashboardViewModel
+@inject IStringLocalizer<SharedResource> Localizer
+@{
+    ViewData["Title"] = Localizer["Dashboard"];
+
+    var summary = Model.Summary;
+    var snapshotUrl = Url.Action("Snapshot", "Dashboard") ?? "/Dashboard/Snapshot";
+    var drilldownUrl = Url.Action("Drilldown", "Dashboard") ?? "/Dashboard/Drilldown";
+    var drilldownExportUrl = Url.Action("DrilldownExport", "Dashboard") ?? "/Dashboard/DrilldownExport";
+
+    var dashboardPayload = JsonSerializer.Serialize(new
+    {
+        refreshedAtUtc = DateTime.UtcNow,
+        summary = new
+        {
+            openTickets = summary.OpenTickets,
+            pendingTickets = summary.PendingTickets,
+            resolvedTickets = summary.ResolvedTickets,
+            closedTickets = summary.ClosedTickets,
+            slaBreaches = summary.SlaBreaches,
+            ticketsAtRiskNextTwoHours = summary.TicketsAtRiskNextTwoHours,
+            escalationAlertsCount = summary.EscalationAlertsCount,
+            activeAgents = summary.ActiveAgents,
+            availableAgents = summary.AvailableAgents,
+            busyAgents = summary.BusyAgents,
+            averageResponseMinutes = summary.AverageResponseMinutes,
+            meanTimeToResolutionMinutes = summary.MeanTimeToResolutionMinutes,
+            firstContactResolutionRate = summary.FirstContactResolutionRate,
+            firstResponseSlaRate = summary.FirstResponseSlaRate,
+            resolutionSlaRate = summary.ResolutionSlaRate,
+            slaComplianceRate = summary.SlaComplianceRate,
+            resolutionRate = summary.ResolutionRate,
+            csatScore = summary.CsatScore,
+            csatPositiveRate = summary.CsatPositiveRate,
+            csatResponses = summary.CsatResponses,
+            ticketsPerDay = summary.TicketsPerDay.Select(x => new { label = x.Label, value = x.Value }),
+            categoriesDistribution = summary.CategoriesDistribution.Select(x => new
+            {
+                label = Localizer.TextOrDefault($"Category.{x.Label}", x.Label),
+                value = x.Value
+            }),
+            slaComplianceBySource = summary.SlaComplianceBySource.Select(x => new
+            {
+                label = Localizer.TextOrDefault($"Enum.TicketSource.{x.Label}", x.Label),
+                value = x.Value
+            }),
+            slaBreachesByPriority = summary.SlaBreachesByPriority.Select(x => new
+            {
+                label = Localizer.TextOrDefault($"Enum.TicketPriority.{x.Label}", x.Label),
+                value = x.Value
+            }),
+            agentAvailability = summary.AgentAvailability.Select(x => new
+            {
+                agentId = x.AgentId,
+                agentName = x.AgentName,
+                activeTickets = x.ActiveTickets,
+                utilizationRate = x.UtilizationRate,
+                isAvailable = x.IsAvailable,
+                performanceRating = x.PerformanceRating,
+                performanceFeedbackCount = x.PerformanceFeedbackCount,
+                availabilityStatus = x.AvailabilityStatus
+            }),
+            escalationAlerts = summary.EscalationAlerts.Select(x => new
+            {
+                ticketId = x.TicketId,
+                ticketNumber = x.TicketNumber,
+                title = x.Title,
+                priority = Localizer.EnumText(x.Priority),
+                status = Localizer.EnumText(x.Status),
+                assignedAgentName = string.IsNullOrWhiteSpace(x.AssignedAgentName)
+                    ? Localizer["Unassigned"].Value
+                    : x.AssignedAgentName,
+                customerName = x.CustomerName,
+                minutesToDeadline = x.MinutesToDeadline,
+                isBreached = x.IsBreached
+            })
+        }
+    });
+}
+
+<section class="dashboard-kpi-grid mb-3">
+    <div class="card card-kpi" id="card-kpi-open">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <div class="kpi-label">@Localizer["Open"]</div>
+            <span class="kpi-state-chip" id="kpi-open-state"></span>
+        </div>
+        <div class="kpi-value" id="kpi-open">@summary.OpenTickets</div>
+    </div>
+    <div class="card card-kpi" id="card-kpi-pending">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <div class="kpi-label">@Localizer["Pending"]</div>
+            <span class="kpi-state-chip" id="kpi-pending-state"></span>
+        </div>
+        <div class="kpi-value" id="kpi-pending">@summary.PendingTickets</div>
+    </div>
+    <div class="card card-kpi" id="card-kpi-sla-breach">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <div class="kpi-label">@Localizer["SLA Breaches"]</div>
+            <span class="kpi-state-chip" id="kpi-sla-breach-state"></span>
+        </div>
+        <div class="kpi-value text-danger" id="kpi-sla-breach">@summary.SlaBreaches</div>
+    </div>
+    <div class="card card-kpi" id="card-kpi-sla-risk">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <div class="kpi-label">@Localizer["SLA Risk (next 2h)"]</div>
+            <span class="kpi-state-chip" id="kpi-sla-risk-state"></span>
+        </div>
+        <div class="kpi-value text-warning" id="kpi-sla-risk">@summary.TicketsAtRiskNextTwoHours</div>
+    </div>
+    <div class="card card-kpi kpi-drilldown-trigger" id="card-kpi-sla-compliance" data-metric="sla-compliance" role="button" tabindex="0">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <div class="kpi-label">@Localizer["SLA Compliance"]</div>
+            <span class="kpi-state-chip" id="kpi-sla-compliance-state"></span>
+        </div>
+        <div class="kpi-value" id="kpi-sla-compliance">@summary.SlaComplianceRate%</div>
+    </div>
+    <div class="card card-kpi kpi-drilldown-trigger" id="card-kpi-first-response-sla" data-metric="sla-compliance" role="button" tabindex="0">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <div class="kpi-label">@Localizer["First Response SLA"]</div>
+            <span class="kpi-state-chip" id="kpi-first-response-sla-state"></span>
+        </div>
+        <div class="kpi-value" id="kpi-first-response-sla">@summary.FirstResponseSlaRate%</div>
+    </div>
+    <div class="card card-kpi kpi-drilldown-trigger" id="card-kpi-resolution-sla" data-metric="sla-compliance" role="button" tabindex="0">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <div class="kpi-label">@Localizer["Resolution SLA"]</div>
+            <span class="kpi-state-chip" id="kpi-resolution-sla-state"></span>
+        </div>
+        <div class="kpi-value" id="kpi-resolution-sla">@summary.ResolutionSlaRate%</div>
+    </div>
+    <div class="card card-kpi kpi-drilldown-trigger" id="card-kpi-mttr" data-metric="mttr" role="button" tabindex="0">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <div class="kpi-label">MTTR (min)</div>
+            <span class="kpi-state-chip" id="kpi-mttr-state"></span>
+        </div>
+        <div class="kpi-value" id="kpi-mttr">@summary.MeanTimeToResolutionMinutes</div>
+    </div>
+    <div class="card card-kpi kpi-drilldown-trigger" id="card-kpi-fcr" data-metric="fcr" role="button" tabindex="0">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <div class="kpi-label">FCR</div>
+            <span class="kpi-state-chip" id="kpi-fcr-state"></span>
+        </div>
+        <div class="kpi-value" id="kpi-fcr">@summary.FirstContactResolutionRate%</div>
+    </div>
+    <div class="card card-kpi kpi-drilldown-trigger" id="card-kpi-csat" data-metric="csat" role="button" tabindex="0">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <div class="kpi-label">CSAT</div>
+            <span class="kpi-state-chip" id="kpi-csat-state"></span>
+        </div>
+        <div class="kpi-value" id="kpi-csat">@summary.CsatScore / 5</div>
+        <div class="small text-body-secondary" id="kpi-csat-meta">@summary.CsatPositiveRate% (@summary.CsatResponses)</div>
+    </div>
+    <div class="card card-kpi" id="card-kpi-active-agents">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <div class="kpi-label">@Localizer["Active agents"]</div>
+            <span class="kpi-state-chip" id="kpi-active-agents-state"></span>
+        </div>
+        <div class="kpi-value" id="kpi-active-agents">@summary.ActiveAgents</div>
+    </div>
+    <div class="card card-kpi kpi-drilldown-trigger" id="card-kpi-available-agents" data-metric="workload" role="button" tabindex="0">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <div class="kpi-label">@Localizer["Available agents"]</div>
+            <span class="kpi-state-chip" id="kpi-available-agents-state"></span>
+        </div>
+        <div class="kpi-value" id="kpi-available-agents">@summary.AvailableAgents</div>
+        <div class="small text-body-secondary" id="kpi-busy-agents">@Localizer["Busy"]: @summary.BusyAgents</div>
+    </div>
+</section>
+
+<section class="row g-3 mb-3">
+    <div class="col-xl-8">
+        <div class="card card-panel p-3 h-100">
+            <h5 class="mb-3">@Localizer["Ticket Volume Trend"]</h5>
+            <canvas id="ticketsTrendChart" height="120"></canvas>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card card-panel p-3 h-100">
+            <h5 class="mb-3">@Localizer["Category Distribution"]</h5>
+            <canvas id="categoryChart" height="120"></canvas>
+        </div>
+    </div>
+</section>
+
+<section class="row g-3 mb-3">
+    <div class="col-xl-6">
+        <div class="card card-panel p-3 h-100">
+            <h5 class="mb-3">@Localizer["SLA compliance by channel"]</h5>
+            <canvas id="slaSourceChart" height="130"></canvas>
+        </div>
+    </div>
+    <div class="col-xl-6">
+        <div class="card card-panel p-3 h-100">
+            <h5 class="mb-3">@Localizer["SLA breaches by priority"]</h5>
+            <canvas id="breachPriorityChart" height="130"></canvas>
+        </div>
+    </div>
+</section>
+
+<section class="row g-3 mb-4">
+    <div class="col-12">
+        <div id="escalationAlertsReactRoot"></div>
+    </div>
+</section>
+
+<section class="row g-3">
+    <div class="col-12">
+        <div class="card card-panel p-3 h-100 border-0 shadow-sm rounded-2xl">
+            <h5 class="mb-3 text-slate-800 font-semibold px-2">@Localizer["agent availability and workload"]</h5>
+            <div id="agentAvailabilityReactRoot"></div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade" id="kpiDrilldownModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="kpiDrilldownTitle">@Localizer["KPI Drilldown"]</h5>
+                <div class="d-flex align-items-center gap-2 me-2">
+                    <a id="kpiExportExcelBtn" href="#" class="btn btn-sm btn-outline-secondary disabled">@Localizer["Export Excel"]</a>
+                    <a id="kpiExportPdfBtn" href="#" class="btn btn-sm btn-outline-secondary disabled">@Localizer["Export PDF"]</a>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@Localizer["Close"]"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-body-secondary" id="kpiDrilldownSummary"></p>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle">
+                        <thead>
+                            <tr>
+                                <th>@Localizer["Dimension"]</th>
+                                <th>@Localizer["Segment"]</th>
+                                <th>@Localizer["Metric"]</th>
+                                <th>@Localizer["Tickets"]</th>
+                                <th>@Localizer["Share"]</th>
+                                <th>@Localizer["Insight"]</th>
+                            </tr>
+                        </thead>
+                        <tbody id="kpiDrilldownBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        window.supportSphereDashboardRuntime = {
+            refreshUrl: "@snapshotUrl",
+            drilldownUrl: "@drilldownUrl",
+            drilldownExportUrl: "@drilldownExportUrl",
+            refreshIntervalMs: 60000,
+            initialPayload: @Html.Raw(dashboardPayload),
+            i18n: {
+                available: @Html.Raw(JsonSerializer.Serialize(Localizer["Available"].Value)),
+                busy: @Html.Raw(JsonSerializer.Serialize(Localizer["Busy"].Value)),
+                noEscalations: @Html.Raw(JsonSerializer.Serialize(Localizer["No escalation alerts in this window."].Value)),
+                dueIn: @Html.Raw(JsonSerializer.Serialize(Localizer["Due in {0} min"].Value)),
+                overdueBy: @Html.Raw(JsonSerializer.Serialize(Localizer["Overdue by {0} min"].Value)),
+                lastRefresh: @Html.Raw(JsonSerializer.Serialize(Localizer["Last refresh"].Value)),
+                unassigned: @Html.Raw(JsonSerializer.Serialize(Localizer["Unassigned"].Value)),
+                noAgents: @Html.Raw(JsonSerializer.Serialize(Localizer["No active agents available."].Value)),
+                loading: @Html.Raw(JsonSerializer.Serialize(Localizer["Loading..."].Value)),
+                noRows: @Html.Raw(JsonSerializer.Serialize(Localizer["No data available for this drilldown."].Value)),
+                stateOk: @Html.Raw(JsonSerializer.Serialize(Localizer["OK"].Value)),
+                stateWarning: @Html.Raw(JsonSerializer.Serialize(Localizer["Attention"].Value)),
+                stateCritical: @Html.Raw(JsonSerializer.Serialize(Localizer["Critical"].Value)),
+                dataSyncStatus: @Html.Raw(JsonSerializer.Serialize(Localizer["Data sync status"].Value)),
+                trendPoints: @Html.Raw(JsonSerializer.Serialize(Localizer["Trend points"].Value)),
+                categorySegments: @Html.Raw(JsonSerializer.Serialize(Localizer["Category segments"].Value)),
+                channelSegments: @Html.Raw(JsonSerializer.Serialize(Localizer["Channel segments"].Value)),
+                prioritySegments: @Html.Raw(JsonSerializer.Serialize(Localizer["Priority segments"].Value)),
+                nonZeroPoints: @Html.Raw(JsonSerializer.Serialize(Localizer["Non-zero points"].Value)),
+                dataReady: @Html.Raw(JsonSerializer.Serialize(Localizer["Data ready"].Value)),
+                allValuesZero: @Html.Raw(JsonSerializer.Serialize(Localizer["All values are zero"].Value)),
+                noData: @Html.Raw(JsonSerializer.Serialize(Localizer["No data"].Value))
+            }
+        };
+    </script>
+}

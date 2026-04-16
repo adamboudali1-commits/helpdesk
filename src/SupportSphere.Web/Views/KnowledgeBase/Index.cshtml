@@ -1,0 +1,442 @@
+@model SupportSphere.Web.ViewModels.KnowledgeBase.KnowledgeBaseIndexViewModel
+@{
+    ViewData["Title"] = L["Knowledge Base"];
+    var canManage = User.IsInRole("Agent helpdesk") || User.IsInRole("Agent technique");
+    var currentPage = Model.Articles.Page < 1 ? 1 : Model.Articles.Page;
+    var totalPages = Model.TotalPages < 1 ? 1 : Model.TotalPages;
+    var startPage = Math.Max(1, currentPage - 2);
+    var endPage = Math.Min(totalPages, currentPage + 2);
+}
+
+<section class="kb-hero card-panel mb-3">
+    <div class="kb-hero-content">
+        <h2>@L["Find answers instantly"]</h2>
+        <p>@L["Search verified guides, resolution playbooks, and troubleshooting knowledge curated by your support team."]</p>
+    </div>
+
+    <form method="get" class="kb-search-form">
+        <div class="kb-search-main">
+            <i class="bi bi-search"></i>
+            <input name="query" value="@Model.Query" class="form-control" placeholder="@L["Search articles, guides, troubleshooting notes"]" />
+        </div>
+
+        <div class="kb-search-controls">
+            <select name="categoryId" class="form-select">
+                <option value="">@L["All categories"]</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category.Id" selected="@(Model.CategoryId == category.Id)">@L.TextOrDefault($"Category.{category.Name}", category.Name)</option>
+                }
+            </select>
+
+            <select name="sort" class="form-select">
+                <option value="relevance" selected="@(Model.Sort == "relevance")">@L["Best match"]</option>
+                <option value="newest" selected="@(Model.Sort == "newest")">@L["Newest"]</option>
+                <option value="helpful" selected="@(Model.Sort == "helpful")">@L["Most helpful"]</option>
+                <option value="popular" selected="@(Model.Sort == "popular")">@L["Most viewed"]</option>
+            </select>
+
+            <input type="hidden" name="tag" value="@Model.Tag" />
+            <button class="btn btn-primary" type="submit">@L["Search"]</button>
+            @if (canManage)
+            {
+                <a asp-action="Edit" class="btn btn-outline-dark">@L["New Article"]</a>
+            }
+        </div>
+    </form>
+
+    @if (Model.AvailableTags.Any())
+    {
+        <div class="kb-tag-strip">
+            <a class="kb-tag-chip @(string.IsNullOrWhiteSpace(Model.Tag) ? "active" : string.Empty)"
+               asp-action="Index"
+               asp-route-query="@Model.Query"
+               asp-route-categoryId="@Model.CategoryId"
+               asp-route-sort="@Model.Sort">@L["All tags"]</a>
+
+            @foreach (var tag in Model.AvailableTags)
+            {
+                <a class="kb-tag-chip @(Model.Tag == tag ? "active" : string.Empty)"
+                   asp-action="Index"
+                   asp-route-query="@Model.Query"
+                   asp-route-categoryId="@Model.CategoryId"
+                   asp-route-sort="@Model.Sort"
+                   asp-route-tag="@tag">@tag</a>
+            }
+        </div>
+    }
+</section>
+
+<div class="row g-3 align-items-start">
+    <div class="col-xl-9">
+        <div class="kb-results-head">
+            <h5>@L["Knowledge Articles"]</h5>
+            <span>@Model.Articles.TotalCount @L["results"]</span>
+        </div>
+
+        @if (!Model.Articles.Items.Any())
+        {
+            <div class="card card-panel p-4 kb-empty-state">
+                <i class="bi bi-inboxes"></i>
+                <h5>@L["No articles found"]</h5>
+                <p>@L["Try broadening your search terms, changing category, or removing tag filters."]</p>
+            </div>
+        }
+        else
+        {
+            <div class="row g-3">
+            @foreach (var article in Model.Articles.Items)
+            {
+                var localizedTitle = L.TextOrDefault($"Seed.{article.Title}", article.Title);
+                var localizedSummary = L.TextOrDefault($"Seed.{article.Summary}", article.Summary ?? string.Empty);
+                var helpfulTotal = article.HelpfulCount + article.NotHelpfulCount;
+                var helpfulRate = helpfulTotal == 0 ? 0 : (int)Math.Round(article.HelpfulCount * 100d / helpfulTotal);
+                var readingTime = Math.Max(1, (article.ContentMarkdown?.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length ?? 0) / 220);
+
+                <div class="col-md-6 col-xxl-4">
+                    <article class="card card-panel h-100 p-3 kb-article-card">
+                        <div class="kb-article-meta">
+                            <span class="kb-category">@L.TextOrDefault($"Category.{article.CategoryName}", article.CategoryName)</span>
+                            <span class="kb-reading">@readingTime @L["min read"]</span>
+                        </div>
+
+                        <h5>@localizedTitle</h5>
+                        <p>@localizedSummary</p>
+
+                        @if (article.Tags.Any())
+                        {
+                            <div class="kb-inline-tags">
+                                @foreach (var tag in article.Tags.Take(3))
+                                {
+                                    <a class="kb-mini-tag"
+                                       asp-action="Index"
+                                       asp-route-query="@Model.Query"
+                                       asp-route-categoryId="@Model.CategoryId"
+                                       asp-route-sort="@Model.Sort"
+                                       asp-route-tag="@tag">@tag</a>
+                                }
+                            </div>
+                        }
+
+                        <div class="mt-auto">
+                            <div class="kb-stats-row">
+                                <span><i class="bi bi-eye"></i>@article.ViewCount</span>
+                                <span><i class="bi bi-hand-thumbs-up"></i>@article.HelpfulCount</span>
+                                <span><i class="bi bi-bar-chart"></i>@helpfulRate%</span>
+                            </div>
+
+                            <a asp-action="Article" asp-route-slug="@article.Slug" class="btn btn-sm btn-outline-primary w-100">@L["Open Article"]</a>
+                        </div>
+                    </article>
+                </div>
+            }
+            </div>
+
+            @if (Model.TotalPages > 1)
+            {
+                <nav aria-label="Knowledge base pagination" class="kb-pagination-wrap">
+                    <ul class="pagination mb-0">
+                        <li class="page-item @(currentPage <= 1 ? "disabled" : string.Empty)">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-query="@Model.Query"
+                               asp-route-categoryId="@Model.CategoryId"
+                               asp-route-tag="@Model.Tag"
+                               asp-route-sort="@Model.Sort"
+                               asp-route-page="@(currentPage - 1)">@L["Previous"]</a>
+                        </li>
+
+                        @for (var i = startPage; i <= endPage; i++)
+                        {
+                            <li class="page-item @(i == currentPage ? "active" : string.Empty)">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-query="@Model.Query"
+                                   asp-route-categoryId="@Model.CategoryId"
+                                   asp-route-tag="@Model.Tag"
+                                   asp-route-sort="@Model.Sort"
+                                   asp-route-page="@i">@i</a>
+                            </li>
+                        }
+
+                        <li class="page-item @(currentPage >= totalPages ? "disabled" : string.Empty)">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-query="@Model.Query"
+                               asp-route-categoryId="@Model.CategoryId"
+                               asp-route-tag="@Model.Tag"
+                               asp-route-sort="@Model.Sort"
+                               asp-route-page="@(currentPage + 1)">@L["Next"]</a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        }
+    </div>
+
+    <div class="col-xl-3">
+        <section class="card card-panel p-3 mb-3">
+            <h6 class="mb-3">@L["Featured Articles"]</h6>
+            <div class="d-flex flex-column gap-2">
+                @foreach (var article in Model.FeaturedArticles)
+                {
+                    <a asp-action="Article" asp-route-slug="@article.Slug" class="kb-featured-link">
+                        <strong>@L.TextOrDefault($"Seed.{article.Title}", article.Title)</strong>
+                        <span>@article.HelpfulCount @L["helpful votes"]</span>
+                    </a>
+                }
+            </div>
+        </section>
+
+        <section class="card card-panel p-3">
+            <h6 class="mb-2">@L["Search Tips"]</h6>
+            <ul class="kb-tips-list mb-0">
+                <li>@L["Use 2-4 keywords for best matching."]</li>
+                <li>@L["Apply tag filters to narrow by intent."]</li>
+                <li>@L["Sort by helpful score for trusted solutions."]</li>
+            </ul>
+        </section>
+    </div>
+</div>
+
+<style>
+    .kb-hero {
+        border-radius: 16px;
+        padding: 1rem;
+        background: var(--app-surface);
+    }
+
+    .kb-hero-content h2 {
+        margin: 0;
+        font-size: 1.45rem;
+        font-family: "Sora", "Plus Jakarta Sans", sans-serif;
+        font-weight: 700;
+    }
+
+    .kb-hero-content p {
+        margin: 0.35rem 0 0.9rem;
+        color: #64748b;
+    }
+
+    .kb-search-form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+    }
+
+    .kb-search-main {
+        position: relative;
+    }
+
+    .kb-search-main i {
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #64748b;
+    }
+
+    .kb-search-main input {
+        padding-left: 2.05rem;
+        border-radius: 10px;
+        border-color: var(--app-border);
+    }
+
+    .kb-search-controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto auto;
+        gap: 0.6rem;
+    }
+
+    .kb-search-controls .form-select,
+    .kb-search-controls .btn {
+        border-radius: 10px;
+    }
+
+    .kb-tag-strip {
+        margin-top: 0.75rem;
+        display: flex;
+        gap: 0.45rem;
+        flex-wrap: wrap;
+    }
+
+    .kb-tag-chip {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        border: 1px solid #cbd5e1;
+        padding: 0.22rem 0.62rem;
+        font-size: 0.74rem;
+        color: color-mix(in srgb, var(--app-text) 72%, transparent);
+        background: var(--app-surface);
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .kb-tag-chip.active {
+        border-color: #93c5fd;
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+    .kb-results-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.75rem;
+    }
+
+    .kb-results-head h5 {
+        margin: 0;
+        font-weight: 700;
+    }
+
+    .kb-results-head span {
+        color: #64748b;
+        font-size: 0.86rem;
+    }
+
+    .kb-empty-state {
+        text-align: center;
+        border-radius: 14px;
+    }
+
+    .kb-empty-state i {
+        font-size: 1.4rem;
+        color: #64748b;
+    }
+
+    .kb-empty-state h5 {
+        margin-top: 0.55rem;
+    }
+
+    .kb-empty-state p {
+        margin: 0.3rem 0 0;
+        color: #64748b;
+    }
+
+    .kb-article-card {
+        border-radius: 14px;
+        transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .kb-article-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 26px rgba(15, 23, 42, 0.11);
+    }
+
+    .kb-article-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-bottom: 0.45rem;
+    }
+
+    .kb-category,
+    .kb-reading {
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #64748b;
+    }
+
+    .kb-article-card h5 {
+        font-size: 1rem;
+        margin-bottom: 0.45rem;
+        line-height: 1.35;
+    }
+
+    .kb-article-card p {
+        color: #475569;
+        font-size: 0.84rem;
+        line-height: 1.55;
+    }
+
+    .kb-inline-tags {
+        display: flex;
+        gap: 0.35rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.55rem;
+    }
+
+    .kb-mini-tag {
+        font-size: 0.68rem;
+        text-decoration: none;
+        border: 1px solid #cbd5e1;
+        color: #475569;
+        border-radius: 999px;
+        padding: 0.12rem 0.45rem;
+    }
+
+    .kb-mini-tag:hover {
+        border-color: #93c5fd;
+        color: #1d4ed8;
+    }
+
+    .kb-stats-row {
+        margin-bottom: 0.55rem;
+        display: flex;
+        justify-content: space-between;
+        color: #64748b;
+        font-size: 0.76rem;
+    }
+
+    .kb-stats-row span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.2rem;
+    }
+
+    .kb-featured-link {
+        border: 1px solid var(--app-border);
+        border-radius: 10px;
+        padding: 0.5rem 0.6rem;
+        text-decoration: none;
+        color: var(--app-text);
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        background: var(--app-surface);
+    }
+
+    .kb-featured-link span {
+        color: #64748b;
+        font-size: 0.76rem;
+    }
+
+    .kb-featured-link:hover {
+        border-color: #93c5fd;
+    }
+
+    .kb-tips-list {
+        padding-left: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        color: #475569;
+        font-size: 0.83rem;
+    }
+
+    .kb-pagination-wrap {
+        margin-top: 1rem;
+        display: flex;
+        justify-content: center;
+    }
+
+    @@media (max-width: 991.98px) {
+        .kb-search-controls {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @@media (max-width: 575.98px) {
+        .kb-search-controls {
+            grid-template-columns: 1fr;
+        }
+
+        .kb-results-head {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.3rem;
+        }
+    }
+</style>

@@ -1,0 +1,371 @@
+@model SupportSphere.Web.ViewModels.Tickets.CreateTicketViewModel
+@using SupportSphere.Domain.Enums
+@{
+    ViewData["Title"] = L["Create Ticket"];
+}
+
+<div class="ticket-create-wrap">
+    <div class="card card-panel p-4 ticket-create-card">
+    <form asp-action="Create" method="post" enctype="multipart/form-data" class="row g-3 ticket-create-form">
+        @Html.AntiForgeryToken()
+        <div class="col-12">
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" class="form-control" placeholder="@L["Short issue summary"]" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="6" placeholder="@L["Add details, steps, expected behavior, and impact"]"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+        @if (User.IsInRole("Agent helpdesk") || User.IsInRole("Agent technique"))
+        {
+            <div class="col-md-6">
+                <label asp-for="CategoryId" class="form-label"></label>
+                <select asp-for="CategoryId" class="form-select" id="categoryId-select">
+                    <option value="">@L["-- Create New Category --"]</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.Id">@L.TextOrDefault($"Category.{category.Name}", category.Name)</option>
+                    }
+                </select>
+                <input type="text" asp-for="NewCategoryName" class="form-control mt-2" id="new-category-input" placeholder="@L["New Category Name"]" style="display: none;" />
+                <span asp-validation-for="NewCategoryName" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Priority" class="form-label"></label>
+                <div class="priority-select-shell" id="priority-shell">
+                    <select asp-for="Priority" id="priority-select" class="form-select">
+                        <option value="@((int)TicketPriority.Critical)" selected="@(Model.Priority == TicketPriority.Critical)">🔴 @L["Critical"]</option>
+                        <option value="@((int)TicketPriority.High)" selected="@(Model.Priority == TicketPriority.High)">🟠 @L["High"]</option>
+                        <option value="@((int)TicketPriority.Medium)" selected="@(Model.Priority == TicketPriority.Medium)">🔵 @L["Medium"]</option>
+                        <option value="@((int)TicketPriority.Low)" selected="@(Model.Priority == TicketPriority.Low)">🟢 @L["Low"]</option>
+                    </select>
+                </div>
+                <div class="priority-inline-hint">@L["Priority colors are shown directly in this selection."]</div>
+            </div>
+        }
+        else
+        {
+            <input type="hidden" asp-for="Priority" value="@TicketPriority.Medium" />
+        }
+        <div class="col-12">
+            <label class="form-label">@L["Tags"]</label>
+            <input asp-for="TagsCsv" type="hidden" id="tags-csv" />
+
+            <div class="tag-suggestions" id="tag-suggestions">
+                @foreach (var tag in Model.SuggestedTags)
+                {
+                    <button type="button" class="tag-chip tag-chip-suggestion" data-tag="@tag">@tag</button>
+                }
+            </div>
+
+            <div class="tag-adder-row mt-3">
+                <input type="text" class="form-control" id="custom-tag-input" placeholder="@L["Add custom tag"]" maxlength="60" />
+                <button type="button" class="btn btn-outline-secondary" id="add-custom-tag">@L["Add"]</button>
+            </div>
+
+            <div class="selected-tags-wrap mt-3">
+                <div class="small text-body-secondary mb-2">@L["Selected tags"]</div>
+                <div id="selected-tags" class="selected-tags"></div>
+            </div>
+        </div>
+        <div class="col-12">
+            <label asp-for="Attachment" class="form-label"></label>
+            <input asp-for="Attachment" type="file" class="form-control" />
+        </div>
+        <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">@L["Create Ticket"]</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">@L["Cancel"]</a>
+        </div>
+    </form>
+    </div>
+</div>
+
+<partial name="_ValidationScriptsPartial" />
+
+@section Scripts {
+    <script>
+        (() => {
+            const csvField = document.getElementById('tags-csv');
+            const prioritySelect = document.getElementById('priority-select');
+            const priorityShell = document.getElementById('priority-shell');
+            const selectedTagsWrap = document.getElementById('selected-tags');
+            const customTagInput = document.getElementById('custom-tag-input');
+            const addCustomTagButton = document.getElementById('add-custom-tag');
+            const suggestedTagButtons = document.querySelectorAll('.tag-chip-suggestion');
+            const selectedTags = new Set();
+            const removeTagLabel = '@L["Remove tag"]';
+
+            const categorySelect = document.getElementById('categoryId-select');
+            const newCategoryInput = document.getElementById('new-category-input');
+
+            const toggleCategoryInput = () => {
+                if (categorySelect && newCategoryInput) {
+                    if (!categorySelect.value) {
+                        newCategoryInput.style.display = 'block';
+                    } else {
+                        newCategoryInput.style.display = 'none';
+                        newCategoryInput.value = '';
+                    }
+                }
+            };
+
+            if (categorySelect) {
+                categorySelect.addEventListener('change', toggleCategoryInput);
+                toggleCategoryInput();
+            }
+
+            const priorityMap = {
+                '4': { css: 'priority-critical' },
+                'critical': { css: 'priority-critical' },
+                '3': { css: 'priority-high' },
+                'high': { css: 'priority-high' },
+                '2': { css: 'priority-medium' },
+                'medium': { css: 'priority-medium' },
+                '1': { css: 'priority-low' },
+                'low': { css: 'priority-low' }
+            };
+
+            const normalizeTag = (value) => value
+                .trim()
+                .toLowerCase()
+                .replace(/[^a-z0-9\s-_]/g, '')
+                .replace(/[\s_]+/g, '-')
+                .replace(/-+/g, '-')
+                .replace(/^-|-$/g, '');
+
+            const syncPriorityStyle = () => {
+                if (!priorityShell || !prioritySelect) {
+                    return;
+                }
+
+                priorityShell.classList.remove('priority-critical', 'priority-high', 'priority-medium', 'priority-low');
+                const key = (prioritySelect.value || '').toString().trim().toLowerCase();
+                const meta = priorityMap[key];
+                if (meta) {
+                    priorityShell.classList.add(meta.css);
+                }
+            };
+
+            const updateCsv = () => {
+                csvField.value = Array.from(selectedTags).join(',');
+            };
+
+            const updateSuggestionState = () => {
+                suggestedTagButtons.forEach((button) => {
+                    const tag = normalizeTag(button.dataset.tag || '');
+                    button.classList.toggle('is-selected', selectedTags.has(tag));
+                });
+            };
+
+            const renderSelected = () => {
+                selectedTagsWrap.innerHTML = '';
+
+                if (selectedTags.size === 0) {
+                    const empty = document.createElement('span');
+                    empty.className = 'text-body-tertiary small';
+                    empty.textContent = '@L["No tags selected yet."]';
+                    selectedTagsWrap.appendChild(empty);
+                } else {
+                    Array.from(selectedTags)
+                        .sort((a, b) => a.localeCompare(b))
+                        .forEach((tag) => {
+                            const item = document.createElement('span');
+                            item.className = 'tag-chip tag-chip-selected';
+                            item.innerHTML = `${tag}<button type="button" class="tag-chip-remove" data-remove-tag="${tag}" aria-label="${removeTagLabel} ${tag}">x</button>`;
+                            selectedTagsWrap.appendChild(item);
+                        });
+                }
+
+                updateSuggestionState();
+                updateCsv();
+            };
+
+            const addTag = (rawValue) => {
+                const normalized = normalizeTag(rawValue);
+                if (!normalized) {
+                    return;
+                }
+
+                selectedTags.add(normalized);
+                renderSelected();
+            };
+
+            const removeTag = (rawValue) => {
+                const normalized = normalizeTag(rawValue);
+                if (!normalized) {
+                    return;
+                }
+
+                selectedTags.delete(normalized);
+                renderSelected();
+            };
+
+            suggestedTagButtons.forEach((button) => {
+                button.addEventListener('click', () => {
+                    const tag = normalizeTag(button.dataset.tag || '');
+                    if (!tag) {
+                        return;
+                    }
+
+                    if (selectedTags.has(tag)) {
+                        removeTag(tag);
+                    } else {
+                        addTag(tag);
+                    }
+                });
+            });
+
+            addCustomTagButton.addEventListener('click', () => {
+                addTag(customTagInput.value);
+                customTagInput.value = '';
+                customTagInput.focus();
+            });
+
+            customTagInput.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    addTag(customTagInput.value);
+                    customTagInput.value = '';
+                }
+            });
+
+            selectedTagsWrap.addEventListener('click', (event) => {
+                const removeButton = event.target.closest('[data-remove-tag]');
+                if (!removeButton) {
+                    return;
+                }
+
+                removeTag(removeButton.dataset.removeTag || '');
+            });
+
+            const initialTags = '@string.Join(",", Model.SelectedTags)';
+            initialTags
+                .split(',')
+                .map((x) => normalizeTag(x))
+                .filter((x) => !!x)
+                .forEach((x) => selectedTags.add(x));
+
+            if (!initialTags && csvField.value) {
+                csvField.value
+                    .split(',')
+                    .map((x) => normalizeTag(x))
+                    .filter((x) => !!x)
+                    .forEach((x) => selectedTags.add(x));
+            }
+
+            syncPriorityStyle();
+            prioritySelect?.addEventListener('change', syncPriorityStyle);
+
+            renderSelected();
+        })();
+    </script>
+}
+
+<style>
+    .ticket-create-wrap {
+        display: grid;
+        justify-items: center;
+    }
+
+    .ticket-create-card {
+        width: min(100%, 68rem);
+        border: 1px solid rgba(15, 23, 42, 0.1);
+        background: linear-gradient(152deg, var(--app-surface), color-mix(in srgb, var(--app-surface) 90%, var(--app-bg)));
+        box-shadow: 0 22px 42px rgba(2, 6, 23, 0.08);
+    }
+
+    .ticket-create-form .form-control,
+    .ticket-create-form .form-select {
+        border-radius: 0.8rem;
+    }
+
+    .priority-select-shell .form-select {
+        border-width: 2px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .priority-select-shell.priority-critical .form-select { border-color: #dc2626; }
+    .priority-select-shell.priority-high .form-select { border-color: #ea580c; }
+    .priority-select-shell.priority-medium .form-select { border-color: #0284c7; }
+    .priority-select-shell.priority-low .form-select { border-color: #16a34a; }
+
+    .priority-inline-hint {
+        margin-top: 0.35rem;
+        font-size: 0.75rem;
+        color: #64748b;
+    }
+
+    .tag-suggestions,
+    .selected-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+    }
+
+    .tag-adder-row {
+        display: grid;
+        gap: 0.6rem;
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .tag-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        border-radius: 999px;
+        padding: 0.35rem 0.75rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        border: 1px solid transparent;
+        transition: all 0.2s ease;
+    }
+
+    .tag-chip-suggestion {
+        border-color: rgba(59, 130, 246, 0.2);
+        background: rgba(239, 246, 255, 0.85);
+        color: #1e3a8a;
+    }
+
+    .tag-chip-suggestion:hover {
+        transform: translateY(-1px);
+        border-color: rgba(59, 130, 246, 0.35);
+        background: rgba(219, 234, 254, 1);
+    }
+
+    .tag-chip-suggestion.is-selected {
+        border-color: rgba(13, 148, 136, 0.35);
+        background: rgba(204, 251, 241, 0.92);
+        color: #115e59;
+    }
+
+    .tag-chip-selected {
+        border-color: rgba(148, 163, 184, 0.28);
+        background: var(--app-surface);
+        color: #1f2937;
+        box-shadow: 0 8px 16px rgba(15, 23, 42, 0.07);
+    }
+
+    .tag-chip-remove {
+        border: none;
+        background: transparent;
+        color: #64748b;
+        font-size: 0.85rem;
+        line-height: 1;
+        padding: 0;
+        width: 1rem;
+        height: 1rem;
+        border-radius: 999px;
+    }
+
+    .tag-chip-remove:hover {
+        color: #dc2626;
+    }
+
+    @@media (max-width: 640px) {
+        .tag-adder-row {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+</style>

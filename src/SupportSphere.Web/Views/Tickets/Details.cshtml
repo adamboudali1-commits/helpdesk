@@ -1,0 +1,978 @@
+﻿@model SupportSphere.Web.ViewModels.Tickets.TicketDetailsPageViewModel
+@using SupportSphere.Domain.Enums
+@{
+    ViewData["Title"] = L["Ticket {0}", Model.Ticket.TicketNumber];
+    var canManage = User.IsInRole("Agent helpdesk") || User.IsInRole("Agent technique");
+    var localizedTitle = L.TextOrDefault($"Seed.{Model.Ticket.Title}", Model.Ticket.Title);
+    var localizedDescription = L.TextOrDefault($"Seed.{Model.Ticket.Description}", Model.Ticket.Description);
+}
+
+<div class="ticket-details-page">
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-8">
+            <div class="ticket-card ticket-header-card mb-4">
+                <div class="ticket-header-top">
+                    <div>
+                        <div class="ticket-meta-row">
+                            <span class="ticket-meta-item"><i class="bi bi-hash"></i>@Model.Ticket.TicketNumber</span>
+                            <span class="ticket-meta-item"><i class="bi bi-person-circle"></i>@Model.Ticket.RequesterName</span>
+                        </div>
+                        <h2 class="ticket-title">@localizedTitle</h2>
+                        <p class="ticket-description">@localizedDescription</p>
+                    </div>
+                    <div class="ticket-pill-stack">
+                        <span class="priority-pill @PriorityClass(Model.Ticket.Priority)">
+                            <span class="pill-dot"></span>
+                            @L.EnumText(Model.Ticket.Priority)
+                        </span>
+                        <span class="status-pill @StatusClass(Model.Ticket.Status)">
+                            <span class="pill-dot"></span>
+                            @L.EnumText(Model.Ticket.Status)
+                        </span>
+                    </div>
+                </div>
+
+                @if (Model.Ticket.Status == TicketStatus.Draft && !canManage)
+                {
+                    <div class="alert alert-warning mb-4">
+                        <h5 class="alert-heading">@L["Brouillon"]</h5>
+                        <p class="mb-0">@L["Ce ticket est actuellement en brouillon. Cliquez sur le bouton ci-dessous pour le valider et l'envoyer à notre équipe support."]</p>
+                        <form asp-action="PublishDraft" method="post" class="mt-3">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.Ticket.Id" />
+                            <button type="submit" class="btn btn-success fw-bold">
+                                <i class="bi bi-check-circle me-1"></i> @L["Valider mon ticket"]
+                            </button>
+                        </form>
+                    </div>
+                }
+
+                <div class="ticket-facts-grid">
+                    <div class="ticket-fact">
+                        <span class="ticket-fact-label"><i class="bi bi-diagram-3"></i>@L["Catégorie"]</span>
+                        <span class="ticket-fact-value">@L.TextOrDefault($"Category.{Model.Ticket.Category}", Model.Ticket.Category)</span>
+                    </div>
+                    <div class="ticket-fact">
+                        <span class="ticket-fact-label"><i class="bi bi-hourglass-split"></i>@L["SLA"]</span>
+                        <span class="ticket-fact-value">@(Model.Ticket.SlaDeadlineUtc?.ToLocalTime())</span>
+                    </div>
+                    <div class="ticket-fact">
+                        <span class="ticket-fact-label"><i class="bi bi-person-workspace"></i>@L["Agent assigné"]</span>
+                        <span class="ticket-fact-value">@(string.IsNullOrWhiteSpace(Model.Ticket.AssignedAgentName) ? L["Unassigned"] : Model.Ticket.AssignedAgentName)</span>
+                    </div>
+                </div>
+
+                <div class="tag-cloud">
+                    @foreach (var tag in Model.Ticket.Tags)
+                    {
+                        <span class="ticket-tag-chip @TagClass(tag)">
+                            <span>@L.TextOrDefault($"Tag.{tag}", tag)</span>
+                            @if (canManage)
+                            {
+                                <form asp-action="RemoveTag" method="post" class="remove-tag-form">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@Model.Ticket.Id" />
+                                    <input type="hidden" name="tag" value="@tag" />
+                                    <button type="submit" class="ticket-tag-remove" aria-label="@L["Supprimer le tag"]"><i class="bi bi-x"></i></button>
+                                </form>
+                            }
+                        </span>
+                    }
+                </div>
+
+                @if (canManage)
+                {
+                    <form asp-action="AddTag" method="post" class="tag-editor">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Ticket.Id" />
+                        <input type="text" name="tag" maxlength="60" class="form-control form-control-sm" placeholder="@L["Ajouter le tag"]" />
+                        <button type="submit" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-lg"></i>@L["Ajouter le tag"]</button>
+                    </form>
+                }
+            </div>
+
+            <div class="ticket-card mb-4">
+                <div class="ticket-section-head">
+                    <h5><i class="bi bi-chat-square-text"></i>@L["Conversation"]</h5>
+                    <span class="section-counter">@Model.Ticket.Comments.Count</span>
+                </div>
+
+                <div class="conversation-thread">
+                    @foreach (var comment in Model.Ticket.Comments)
+                    {
+                        <div class="comment-bubble @(comment.IsInternal ? "internal" : string.Empty)">
+                            <div class="comment-topline">
+                                <strong>@comment.AuthorDisplayName</strong>
+                                <span>@comment.CreatedDateUtc.ToLocalTime()</span>
+                            </div>
+                            <div class="comment-body">@L.TextOrDefault($"Seed.{comment.Body}", comment.Body)</div>
+                            @if (comment.IsInternal)
+                            {
+                                <span class="internal-note-badge"><i class="bi bi-shield-lock"></i>@L["Note interne"]</span>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <form asp-action="AddComment" method="post" class="reply-composer">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Ticket.Id" />
+                    
+                    @if (Model.Ticket.Status == TicketStatus.Draft)
+                    {
+                        <div class="alert alert-secondary">
+                            @L["Ce ticket est en brouillon. Vous ne pouvez pas y ajouter de commentaires pour le moment."]
+                        </div>
+                    }
+                    else
+                    {
+                        <textarea id="commentBody" name="body" class="form-control" rows="3" placeholder="@L["Écrire une réponse"]"></textarea>
+                        <div class="reply-actions">
+                            @if (canManage)
+                            {
+                                <div class="form-check mb-0">
+                                    <input class="form-check-input" type="checkbox" name="isInternal" id="internalNote" />
+                                    <label class="form-check-label" for="internalNote">@L["Note interne (agents uniquement)"]</label>
+                                </div>
+                            }
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-send"></i>@L["Publier le commentaire"]</button>
+                        </div>
+                    }
+                </form>
+            </div>
+
+            <div class="ticket-card">
+                <div class="ticket-section-head">
+                    <h5><i class="bi bi-clock-history"></i>@L["Historique du ticket"]</h5>
+                </div>
+                <ul class="timeline-list">
+                @foreach (var entry in Model.Ticket.History)
+                {
+                    var oldValue = string.IsNullOrWhiteSpace(entry.OldValue)
+                        ? string.Empty
+                        : L.TextOrDefault($"Generic.{entry.OldValue}", L.TextOrDefault($"Seed.{entry.OldValue}", entry.OldValue));
+                    var newValue = string.IsNullOrWhiteSpace(entry.NewValue)
+                        ? string.Empty
+                        : L.TextOrDefault($"Generic.{entry.NewValue}", L.TextOrDefault($"Seed.{entry.NewValue}", entry.NewValue));
+
+                    if (entry.EventType == "Created" && string.IsNullOrWhiteSpace(entry.OldValue))
+                    {
+                        newValue = L["Created by {0}", entry.PerformedBy];
+                    }
+
+                    <li class="timeline-item">
+                        <div class="timeline-point"><i class="bi bi-check2"></i></div>
+                        <div>
+                            <div class="timeline-title">@L.TextOrDefault($"History.{entry.EventType}", entry.EventType)</div>
+                            <div class="timeline-meta">@entry.PerformedBy - @entry.OccurredAtUtc.ToLocalTime()</div>
+                            @if (!string.IsNullOrWhiteSpace(entry.OldValue) || !string.IsNullOrWhiteSpace(entry.NewValue))
+                            {
+                                <div class="timeline-change">@oldValue -> @newValue</div>
+                            }
+                        </div>
+                    </li>
+                }
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="ticket-sidebar-stack d-flex flex-column gap-3">
+                <div class="ticket-card sidebar-card">
+                    <div class="ticket-section-head">
+                        <h6><i class="bi bi-stars"></i>@L["Résumé IA"]</h6>
+                    </div>
+                    <p class="sidebar-summary mb-3">@(string.IsNullOrWhiteSpace(Model.AiSummary) ? L["Aucun résumé disponible."] : Model.AiSummary)</p>
+                    <div class="sidebar-divider"></div>
+                    <h6 class="suggested-title">@L["Réponses suggérées"]</h6>
+                    <div class="d-flex flex-column gap-2">
+                        @foreach (var response in Model.SuggestedResponses)
+                        {
+                            var localizedResponse = L.TextOrDefault($"Seed.{response}", response);
+                            <button type="button" class="btn btn-sm btn-outline-secondary text-start canned-response-btn" data-response="@localizedResponse">
+                                <i class="bi bi-lightning-charge"></i>@localizedResponse
+                            </button>
+                        }
+                    </div>
+                </div>
+                @if (Model.CanSubmitCsat)
+                {
+                    <div class="ticket-card sidebar-card">
+                        <div class="ticket-section-head">
+                            <h6><i class="bi bi-star-fill text-warning"></i>@L["Évaluation de l'agent"]</h6>
+                        </div>
+                        <p class="small text-body-secondary mb-3">@L["Évaluez l'agent technique qui a traité votre ticket (obligatoire)."]</p>
+                        <form asp-action="SubmitCsat" method="post" class="stack-form">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.Ticket.Id" />
+
+                            <label class="form-label d-block text-center fs-5 mb-0">@L["Note"]</label>
+                            <div class="star-rating d-flex flex-row-reverse justify-content-center mb-3">
+                                <input type="radio" id="star5" name="score" value="5" @(Model.CurrentCsatScore == 5 ? "checked" : "") class="d-none" required />
+                                <label for="star5" title="@L["5 étoiles"]" class="bi bi-star px-1 fs-3 text-warning cursor-pointer"></label>
+                                
+                                <input type="radio" id="star4" name="score" value="4" @(Model.CurrentCsatScore == 4 ? "checked" : "") class="d-none" />
+                                <label for="star4" title="@L["4 étoiles"]" class="bi bi-star px-1 fs-3 text-warning cursor-pointer"></label>
+                                
+                                <input type="radio" id="star3" name="score" value="3" @(Model.CurrentCsatScore == 3 ? "checked" : "") class="d-none" />
+                                <label for="star3" title="@L["3 étoiles"]" class="bi bi-star px-1 fs-3 text-warning cursor-pointer"></label>
+                                
+                                <input type="radio" id="star2" name="score" value="2" @(Model.CurrentCsatScore == 2 ? "checked" : "") class="d-none" />
+                                <label for="star2" title="@L["2 étoiles"]" class="bi bi-star px-1 fs-3 text-warning cursor-pointer"></label>
+                                
+                                <input type="radio" id="star1" name="score" value="1" @(Model.CurrentCsatScore == 1 ? "checked" : "") class="d-none" />
+                                <label for="star1" title="@L["1 étoile"]" class="bi bi-star px-1 fs-3 text-warning cursor-pointer"></label>
+                            </div>
+
+                            <style>
+                            .star-rating input[type="radio"]:checked ~ label::before { content: "\F586" !important; }
+                            .star-rating label:hover::before, .star-rating label:hover ~ label::before { content: "\F586" !important; }
+                            </style>
+
+                            <label class="form-label mb-1" for="csatComment">@L["Commentaire optionnel"]</label>
+                            <textarea id="csatComment" name="comment" rows="3" class="form-control" placeholder="@L["Dites-nous ce que nous pouvons améliorer..."]">@Model.CurrentCsatComment</textarea>
+
+                            <button class="btn btn-outline-primary mt-2" type="submit">
+                                <i class="bi bi-check2-circle"></i>@(Model.CurrentCsatScore.HasValue ? L["Mettre à jour l'évaluation"] : L["Soumettre l'évaluation"])
+                            </button>
+                        </form>
+                    </div>
+                }
+
+                @if (canManage)
+                {
+                    <div class="ticket-card sidebar-card">
+                        <div class="ticket-section-head">
+                            <h6><i class="bi bi-arrow-repeat"></i>@L["Mettre à jour le statut"]</h6>
+                        </div>
+                        <form asp-action="UpdateStatus" method="post" class="stack-form">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.Ticket.Id" />
+                            <select name="status" class="form-select" asp-items="L.EnumOptions<TicketStatus>(Model.Ticket.Status)"></select>
+                            <button class="btn btn-outline-primary" type="submit">@L["Appliquer"]</button>
+                        </form>
+                    </div>
+
+                    <div class="ticket-card sidebar-card">
+                        <div class="ticket-section-head">
+                            <h6><i class="bi bi-diagram-3"></i>@L["Mettre à jour la catégorie"]</h6>
+                        </div>
+                        <form asp-action="UpdateCategory" method="post" class="stack-form">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.Ticket.Id" />
+                            <select name="categoryId" class="form-select">
+                                @foreach (var cat in Model.Categories)
+                                {
+                                    if (Model.Ticket.Category == cat.Name)
+                                    {
+                                        <option value="@cat.Id" selected="selected">@L.TextOrDefault($"Category.{cat.Name}", cat.Name)</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@cat.Id">@L.TextOrDefault($"Category.{cat.Name}", cat.Name)</option>
+                                    }
+                                }
+                            </select>
+                            <button class="btn btn-outline-primary" type="submit">@L["Appliquer"]</button>
+                        </form>
+                    </div>
+
+                    <div class="ticket-card sidebar-card">
+                        <div class="ticket-section-head">
+                            <h6><i class="bi bi-arrow-up-circle"></i>@L["Mettre à jour la priorité"]</h6>
+                        </div>
+                        <form asp-action="UpdatePriority" method="post" class="stack-form">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.Ticket.Id" />
+                            <select name="priority" class="form-select" asp-items="L.EnumOptions<TicketPriority>(Model.Ticket.Priority)"></select>
+                            <button class="btn btn-outline-primary" type="submit">@L["Appliquer"]</button>
+                        </form>
+                    </div>
+
+                    @if (User.IsInRole("Agent helpdesk"))
+                    {
+                        <div class="ticket-card sidebar-card">
+                            <div class="ticket-section-head">
+                                <h6><i class="bi bi-person-plus"></i>@L["Assigner un agent"]</h6>
+                            </div>
+                            <form asp-action="Assign" method="post" class="stack-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@Model.Ticket.Id" />
+                                <select name="agentId" class="form-select">
+                                    @foreach (var agent in Model.Agents)
+                                    {
+                                        <option value="@agent.Id">@agent.Name</option>
+                                    }
+                                </select>
+                                <button class="btn btn-outline-primary" type="submit">@L["Assigner"]</button>
+                            </form>
+                        </div>
+                    }
+                }
+
+                <div class="ticket-card sidebar-card">
+                    <div class="ticket-section-head">
+                        <h6><i class="bi bi-paperclip"></i>@L["Pièces jointes"]</h6>
+                    </div>
+                    @if (!Model.Ticket.Attachments.Any())
+                    {
+                        <div class="empty-state">@L["Aucune pièce jointe téléchargée."]</div>
+                    }
+                    else
+                    {
+                        <ul class="attachment-list">
+                        @foreach (var file in Model.Ticket.Attachments)
+                        {
+                            <li class="attachment-item">
+                                <a href="~/uploads/@file.StoredFileName" target="_blank" class="attachment-link">@file.FileName</a>
+                                <span class="attachment-size">@Math.Round(file.FileSizeBytes / 1024d, 1) KB</span>
+                            </li>
+                        }
+                        </ul>
+                    }
+
+                    <form asp-action="UploadAttachment" method="post" enctype="multipart/form-data" class="stack-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Ticket.Id" />
+                        <input type="file" name="file" class="form-control form-control-sm" />
+                        <button type="submit" class="btn btn-outline-secondary">@L["Télécharger"]</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var textarea = document.getElementById("commentBody");
+
+            function autoResize(target) {
+                if (!target) {
+                    return;
+                }
+
+                target.style.height = "auto";
+                target.style.height = Math.min(target.scrollHeight, 320) + "px";
+            }
+
+            if (textarea) {
+                autoResize(textarea);
+                textarea.addEventListener("input", function () {
+                    autoResize(textarea);
+                });
+            }
+
+            document.querySelectorAll(".canned-response-btn").forEach(function (button) {
+                button.addEventListener("click", function () {
+                    if (textarea) {
+                        textarea.value = button.dataset.response;
+                        autoResize(textarea);
+                        textarea.focus();
+                    }
+                });
+            });
+        })();
+    </script>
+}
+
+<style>
+    .ticket-details-page {
+        --surface: var(--app-surface);
+        --surface-soft: var(--app-muted);
+        --ink: #0f172a;
+        --muted: #5b6478;
+        --line: #e2e8f0;
+        --brand: #1454d8;
+        --brand-strong: #0f3ea6;
+        --danger: #be123c;
+        position: relative;
+        font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+        color: var(--ink);
+    }
+
+    .ticket-details-page .row {
+        position: relative;
+        z-index: 1;
+    }
+
+    .ticket-card {
+        background: var(--app-surface);
+        border: 1px solid rgba(15, 23, 42, 0.07);
+        border-radius: 18px;
+        box-shadow: 0 14px 30px rgba(15, 23, 42, 0.07);
+        padding: 1.25rem;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .ticket-card:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 18px 34px rgba(15, 23, 42, 0.1);
+        border-color: rgba(20, 84, 216, 0.2);
+    }
+
+    .ticket-header-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .ticket-meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-bottom: 0.55rem;
+    }
+
+    .ticket-meta-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.76rem;
+        letter-spacing: 0.02em;
+        font-weight: 700;
+        color: #475569;
+        background: #eef2ff;
+        border: 1px solid #dbe3ff;
+        border-radius: 999px;
+        padding: 0.28rem 0.62rem;
+    }
+
+    .ticket-title {
+        margin: 0;
+        font-family: "Sora", "Plus Jakarta Sans", "Segoe UI", sans-serif;
+        font-size: 1.55rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }
+
+    .ticket-description {
+        margin: 0.6rem 0 0;
+        color: var(--muted);
+        line-height: 1.6;
+    }
+
+    .ticket-pill-stack {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+        align-self: flex-start;
+    }
+
+    .priority-pill,
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.38rem;
+        border-radius: 999px;
+        padding: 0.34rem 0.76rem;
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        border: 1px solid transparent;
+    }
+
+    .pill-dot {
+        width: 0.45rem;
+        height: 0.45rem;
+        border-radius: 999px;
+        display: inline-block;
+        background: currentColor;
+        opacity: 0.9;
+    }
+
+    .priority-pill.priority-critical { background: #fee2e2; color: #991b1b; }
+    .priority-pill.priority-high { background: #ffedd5; color: #9a3412; }
+    .priority-pill.priority-medium { background: #e0f2fe; color: #075985; }
+    .priority-pill.priority-low { background: #dcfce7; color: #166534; }
+
+    .status-pill.status-open { background: #dbeafe; color: #1d4ed8; border-color: #bfdbfe; }
+    .status-pill.status-pending { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .status-pill.status-solved { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .status-pill.status-closed { background: #e2e8f0; color: color-mix(in srgb, var(--app-text) 72%, transparent); border-color: var(--app-border); }
+    .status-pill.status-onhold { background: #f3e8ff; color: #6b21a8; border-color: #e9d5ff; }
+    .status-pill.status-draft { background: #fffbeb; color: #b45309; border-color: #fcd34d; }
+
+    .ticket-facts-grid {
+        margin-top: 1rem;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.7rem;
+    }
+
+    .ticket-fact {
+        background: var(--surface-soft);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 0.7rem 0.8rem;
+    }
+
+    .ticket-fact-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 700;
+        color: #64748b;
+        margin-bottom: 0.3rem;
+    }
+
+    .ticket-fact-value {
+        display: block;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--app-text);
+    }
+
+    .tag-cloud {
+        margin-top: 1rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .ticket-tag-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        padding: 0.28rem 0.62rem;
+        font-size: 0.74rem;
+        font-weight: 700;
+        background: #f8fafc;
+        color: color-mix(in srgb, var(--app-text) 72%, transparent);
+    }
+
+    .ticket-tag-urgent { background: #fee2e2; border-color: #fecaca; color: #991b1b; }
+    .ticket-tag-bug { background: #ffedd5; border-color: #fdba74; color: #9a3412; }
+    .ticket-tag-feature-request { background: #ede9fe; border-color: #c4b5fd; color: #5b21b6; }
+    .ticket-tag-request-support { background: #e0f2fe; border-color: #7dd3fc; color: #0c4a6e; }
+    .ticket-tag-feedback { background: #dcfce7; border-color: #86efac; color: #166534; }
+
+    .remove-tag-form {
+        margin: 0;
+    }
+
+    .ticket-tag-remove {
+        width: 1.2rem;
+        height: 1.2rem;
+        border: 1px solid transparent;
+        background: rgba(190, 18, 60, 0.1);
+        color: var(--danger);
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        transition: background 0.16s ease, transform 0.16s ease;
+    }
+
+    .ticket-tag-remove:hover {
+        background: rgba(190, 18, 60, 0.18);
+        transform: translateY(-1px);
+    }
+
+    .tag-editor {
+        margin-top: 0.95rem;
+        display: flex;
+        gap: 0.55rem;
+        align-items: center;
+    }
+
+    .ticket-section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.9rem;
+    }
+
+    .ticket-section-head h5,
+    .ticket-section-head h6 {
+        margin: 0;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        color: var(--app-text);
+    }
+
+    .ticket-section-head h5 i,
+    .ticket-section-head h6 i {
+        color: #2563eb;
+    }
+
+    .section-counter {
+        min-width: 1.8rem;
+        text-align: center;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #1e3a8a;
+        background: #dbeafe;
+        border: 1px solid #bfdbfe;
+        padding: 0.15rem 0.45rem;
+    }
+
+    .conversation-thread {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+    }
+
+    .comment-bubble {
+        background: var(--app-surface);
+        border: 1px solid #dbe6f5;
+        border-radius: 14px;
+        padding: 0.8rem 0.85rem;
+    }
+
+    .comment-bubble.internal {
+        border-color: #fcd34d;
+        background: var(--app-surface);
+    }
+
+    .comment-topline {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-bottom: 0.35rem;
+    }
+
+    .comment-topline strong {
+        font-size: 0.9rem;
+    }
+
+    .comment-topline span {
+        color: #64748b;
+        font-size: 0.75rem;
+    }
+
+    .comment-body {
+        color: color-mix(in srgb, var(--app-text) 86%, transparent);
+        line-height: 1.55;
+    }
+
+    .internal-note-badge {
+        margin-top: 0.45rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        border-radius: 999px;
+        padding: 0.18rem 0.55rem;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #9a3412;
+        background: #ffedd5;
+        border: 1px solid #fdba74;
+    }
+
+    .reply-composer {
+        border: 1px solid #dbe6f5;
+        border-radius: 14px;
+        padding: 0.8rem;
+        background: var(--app-surface);
+    }
+
+    .reply-composer textarea {
+        border-radius: 12px;
+        min-height: 96px;
+        resize: none;
+        border: 1px solid #cbd5e1;
+        background: var(--app-surface);
+        line-height: 1.55;
+        box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
+        transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .reply-composer textarea:focus {
+        border-color: #60a5fa;
+        box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.18);
+    }
+
+    .reply-actions {
+        margin-top: 0.72rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .timeline-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+    }
+
+    .timeline-item {
+        display: grid;
+        grid-template-columns: 1.5rem 1fr;
+        align-items: flex-start;
+        gap: 0.7rem;
+    }
+
+    .timeline-point {
+        width: 1.35rem;
+        height: 1.35rem;
+        border-radius: 999px;
+        background: #dbeafe;
+        color: #1d4ed8;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.72rem;
+        margin-top: 0.15rem;
+    }
+
+    .timeline-title {
+        font-weight: 700;
+        color: var(--app-text);
+        margin-bottom: 0.1rem;
+    }
+
+    .timeline-meta {
+        color: #64748b;
+        font-size: 0.78rem;
+    }
+
+    .timeline-change {
+        margin-top: 0.25rem;
+        color: color-mix(in srgb, var(--app-text) 86%, transparent);
+        font-size: 0.82rem;
+    }
+
+    .ticket-sidebar-stack {
+        padding-left: 0.2rem;
+    }
+
+    .sidebar-card {
+        border-color: rgba(37, 99, 235, 0.11);
+    }
+
+    .sidebar-summary {
+        font-size: 0.9rem;
+        line-height: 1.6;
+        color: color-mix(in srgb, var(--app-text) 72%, transparent);
+    }
+
+    .sidebar-divider {
+        height: 1px;
+        background: linear-gradient(90deg, transparent, #cbd5e1, transparent);
+        margin: 0.25rem 0 0.75rem;
+    }
+
+    .suggested-title {
+        margin: 0 0 0.5rem;
+        color: color-mix(in srgb, var(--app-text) 72%, transparent);
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 800;
+    }
+
+    .stack-form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+    }
+
+    .empty-state {
+        color: #64748b;
+        font-size: 0.84rem;
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 10px;
+        padding: 0.7rem;
+        margin-bottom: 0.65rem;
+    }
+
+    .attachment-list {
+        list-style: none;
+        margin: 0 0 0.65rem;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .attachment-item {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.6rem;
+        border: 1px solid var(--app-border);
+        background: #f8fafc;
+        border-radius: 10px;
+        padding: 0.5rem 0.6rem;
+    }
+
+    .attachment-link {
+        color: #1d4ed8;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .attachment-link:hover {
+        text-decoration: underline;
+    }
+
+    .attachment-size {
+        color: #64748b;
+        font-size: 0.75rem;
+        white-space: nowrap;
+    }
+
+    .ticket-details-page .form-control,
+    .ticket-details-page .form-select {
+        border-radius: 11px;
+        border-color: var(--app-border);
+        background: var(--app-surface);
+    }
+
+    .ticket-details-page .form-control:focus,
+    .ticket-details-page .form-select:focus {
+        border-color: #60a5fa;
+        box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.18);
+    }
+
+    .ticket-details-page .btn {
+        border-radius: 11px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.36rem;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .ticket-details-page .btn:hover {
+        transform: translateY(-1px);
+    }
+
+    .ticket-details-page .btn-primary {
+        border: none;
+        color: #ffffff;
+        background: linear-gradient(135deg, var(--brand) 0%, var(--brand-strong) 100%);
+        box-shadow: 0 10px 18px rgba(20, 84, 216, 0.26);
+    }
+
+    .ticket-details-page .btn-outline-primary {
+        color: var(--brand);
+        border-color: rgba(20, 84, 216, 0.45);
+        background: var(--app-surface);
+    }
+
+    .ticket-details-page .btn-outline-secondary {
+        color: color-mix(in srgb, var(--app-text) 72%, transparent);
+        border-color: var(--app-border);
+        background: var(--app-surface);
+    }
+
+    .ticket-details-page .btn-outline-secondary i {
+        color: #64748b;
+    }
+
+    .ticket-details-page .btn-outline-danger {
+        color: var(--danger);
+        border-color: rgba(190, 18, 60, 0.4);
+        background: rgba(190, 18, 60, 0.08);
+    }
+
+    @@media (min-width: 992px) {
+        .ticket-sidebar-stack {
+            position: sticky;
+            top: 1rem;
+        }
+    }
+
+    @@media (max-width: 1199.98px) {
+        .ticket-facts-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .ticket-title {
+            font-size: 1.38rem;
+        }
+
+        .ticket-card {
+            padding: 1.05rem;
+        }
+    }
+
+    @@media (max-width: 991.98px) {
+        .ticket-facts-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .ticket-sidebar-stack {
+            padding-left: 0;
+        }
+
+        .ticket-header-top {
+            flex-direction: column;
+        }
+
+        .reply-actions {
+            align-items: stretch;
+        }
+    }
+
+    @@media (max-width: 767.98px) {
+        .tag-editor {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .ticket-meta-row {
+            gap: 0.4rem;
+        }
+    }
+</style>
+
+@functions {
+    private static string PriorityClass(TicketPriority priority)
+    {
+        return priority switch
+        {
+            TicketPriority.Critical => "priority-critical",
+            TicketPriority.High => "priority-high",
+            TicketPriority.Medium => "priority-medium",
+            _ => "priority-low"
+        };
+    }
+
+    private static string StatusClass(TicketStatus status)
+    {
+        return status switch
+        {
+            TicketStatus.Open => "status-open",
+            TicketStatus.Pending => "status-pending",
+            TicketStatus.Solved => "status-solved",
+            TicketStatus.Closed => "status-closed",
+            TicketStatus.Draft => "status-draft",
+            _ => "status-onhold"
+        };
+    }
+
+    private static string TagClass(string tag)
+    {
+        var normalized = tag.Trim().ToLowerInvariant();
+        return normalized switch
+        {
+            "urgent" => "ticket-tag-urgent",
+            "bug" => "ticket-tag-bug",
+            "feature-request" => "ticket-tag-feature-request",
+            "request-support" => "ticket-tag-request-support",
+            "feedback" => "ticket-tag-feedback",
+            _ => string.Empty
+        };
+    }
+}

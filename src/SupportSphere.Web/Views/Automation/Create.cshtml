@@ -1,0 +1,807 @@
+@model SupportSphere.Application.DTOs.Automation.AutomationRuleDto
+@using SupportSphere.Domain.Enums
+@using System.Text.Json
+@{
+    var isEdit = (bool?)ViewData["IsEdit"] == true;
+    ViewData["Title"] = isEdit ? L["Edit"].Value : L["Create rule"].Value;
+
+    var templates = new[]
+    {
+        new
+        {
+            Key = "new-ticket-confirmation",
+            Icon = "bi bi-envelope-check",
+            Title = L["New ticket confirmation"].Value,
+            Description = L["When a ticket is created, send a confirmation email to the requester."].Value,
+            Trigger = RuleTriggerType.OnTicketCreated,
+            ConditionJson = "{}",
+            ActionJson = "{\"sendEmailTemplate\":\"ticketConfirmation\"}"
+        },
+        new
+        {
+            Key = "follow-up",
+            Icon = "bi bi-clock-history",
+            Title = L["Follow-up"].Value,
+            Description = L["If ticket status changes to Solved, send feedback request after 1 hour."].Value,
+            Trigger = RuleTriggerType.OnTicketUpdated,
+            ConditionJson = "{\"statusEquals\":\"Solved\"}",
+            ActionJson = "{\"delayHours\":1,\"sendEmailTemplate\":\"feedbackRequest\"}"
+        },
+        new
+        {
+            Key = "add-tag-by-text",
+            Icon = "bi bi-tags",
+            Title = L["Add a tag based on the given text"].Value,
+            Description = L["When a tag containing urgent appears, add vip-followup tag."].Value,
+            Trigger = RuleTriggerType.OnTagAdded,
+            ConditionJson = "{\"tagContains\":\"urgent\"}",
+            ActionJson = "{\"addTag\":\"vip-followup\"}"
+        },
+        new
+        {
+            Key = "feedback",
+            Icon = "bi bi-chat-dots",
+            Title = L["Feedback"].Value,
+            Description = L["Prompt Customer feedback when solved tickets remain unchanged for 1 hour."].Value,
+            Trigger = RuleTriggerType.Scheduled,
+            ConditionJson = "{\"statusEquals\":\"Solved\",\"hoursWithoutReplyGreaterThan\":1}",
+            ActionJson = "{\"sendEmailTemplate\":\"feedbackRequest\"}"
+        }
+    };
+}
+
+<div class="rule-editor-shell">
+    <header class="rule-editor-header card-panel">
+        <div>
+            <h2>@(isEdit ? L["Edit"].Value : L["Create rule"].Value)</h2>
+            <p>@L["Build trigger-based workflows for tickets in a clean, predictable way."]</p>
+        </div>
+        <a class="btn btn-outline-secondary rounded-pill" asp-action="Index">@L["Rules"]</a>
+    </header>
+
+    <div class="rule-editor-layout">
+        <aside class="rule-editor-side card-panel">
+            <h3>@L["Ready-made templates"]</h3>
+            <p>@L["Select from agents' favorite rule templates and adjust them to your case."]</p>
+            <div class="template-list">
+                @foreach (var template in templates)
+                {
+                    <button
+                        type="button"
+                        class="template-tile"
+                        data-template-name="@template.Title"
+                        data-template-description="@template.Description"
+                        data-template-trigger="@((int)template.Trigger)"
+                        data-template-condition='@template.ConditionJson'
+                        data-template-action='@template.ActionJson'>
+                        <span class="template-icon"><i class="@template.Icon"></i></span>
+                        <span class="template-text">
+                            <strong>@template.Title</strong>
+                            <small>@template.Description</small>
+                        </span>
+                    </button>
+                }
+            </div>
+        </aside>
+
+        <section class="rule-editor-form card-panel">
+            <form asp-action="Save" method="post" id="rule-editor-form" class="builder-form">
+                @Html.AntiForgeryToken()
+                <input asp-for="Id" type="hidden" id="rule-id" />
+                <input asp-for="ConditionJson" type="hidden" id="rule-condition-json" />
+                <input asp-for="ActionJson" type="hidden" id="rule-action-json" />
+                <input asp-for="PriorityOrder" type="hidden" id="rule-priority" />
+
+                <div class="field-grid">
+                    <div>
+                        <label class="form-label" asp-for="Name">@L["Rule name"]</label>
+                        <input asp-for="Name" class="form-control" id="rule-name" required />
+                    </div>
+                    <div class="d-flex align-items-end">
+                        <div class="form-check mb-2">
+                            <input asp-for="IsEnabled" class="form-check-input" id="rule-enabled" />
+                            <label asp-for="IsEnabled" class="form-check-label">@L["Enabled"]</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="form-label" asp-for="Description">@L["Description"]</label>
+                    <textarea asp-for="Description" class="form-control" rows="2" id="rule-description" placeholder="@L["If ticket status changes to Solved, send feedback request after 1 hour."]"></textarea>
+                </div>
+
+                <div class="builder-block">
+                    <h4>@L["WHEN"]</h4>
+                    <label class="form-label" asp-for="Trigger">@L["Trigger"]</label>
+                    <select asp-for="Trigger" class="form-select" id="rule-trigger">
+                        <option value="@((int)RuleTriggerType.OnTicketCreated)">@L["Ticket created"]</option>
+                        <option value="@((int)RuleTriggerType.OnTicketUpdated)">@L["Status changed"]</option>
+                        <option value="@((int)RuleTriggerType.OnTagAdded)">@L["Tag added"]</option>
+                        <option value="@((int)RuleTriggerType.Scheduled)">@L["Scheduled"]</option>
+                    </select>
+                </div>
+
+                <div class="builder-block">
+                    <h4>@L["IF"]</h4>
+                    <div class="grid-2">
+                        <div>
+                            <label class="form-label">@L["Status equals"]</label>
+                            <select class="form-select" id="condition-status">
+                                <option value="">@L["Any"]</option>
+                                @foreach (var status in new[] { TicketStatus.Open, TicketStatus.Pending, TicketStatus.OnHold, TicketStatus.Solved, TicketStatus.Closed })
+                                {
+                                    <option value="@status">@L.EnumText(status)</option>
+                                }
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">@L["Priority is"]</label>
+                            <select class="form-select" id="condition-priority">
+                                <option value="">@L["Any"]</option>
+                                @foreach (var priority in new[] { TicketPriority.Low, TicketPriority.Medium, TicketPriority.High, TicketPriority.Critical })
+                                {
+                                    <option value="@priority">@L.EnumText(priority)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div>
+                            <label class="form-label">@L["Tag contains"]</label>
+                            <input type="text" id="condition-tag" class="form-control" placeholder="@L["urgent"]" />
+                        </div>
+                        <div>
+                            <label class="form-label">@L["Hours without reply greater than"]</label>
+                            <input type="number" id="condition-hours" class="form-control" min="0" step="1" placeholder="1" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="builder-block">
+                    <h4>@L["THEN"]</h4>
+                    <div class="grid-2">
+                        <div>
+                            <label class="form-label">@L["Send email"]</label>
+                            <select id="action-email" class="form-select">
+                                <option value="">@L["No email"]</option>
+                                <option value="ticketConfirmation">@L["Ticket confirmation"]</option>
+                                <option value="feedbackRequest">@L["Feedback request"]</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">@L["Email recipient(s)"]</label>
+                            <input type="text" id="action-email-to" class="form-control" placeholder="@L["name@example.com, team@example.com"]" />
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div>
+                            <label class="form-label">@L["Delay action (hours)"]</label>
+                            <input type="number" id="action-delay" class="form-control" min="0" step="1" placeholder="0" />
+                        </div>
+                        <div class="d-flex align-items-end">
+                            <small class="text-muted">@L["If recipient(s) is empty, template notifications go to the ticket requester and assigned agent."]</small>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div>
+                            <label class="form-label">@L["Add tag"]</label>
+                            <input type="text" id="action-tag" class="form-control" placeholder="@L["follow-up"]" />
+                        </div>
+                        <div>
+                            <label class="form-label">@L["Change status"]</label>
+                            <select id="action-status" class="form-select">
+                                <option value="">@L["No change"]</option>
+                                @foreach (var status in new[] { TicketStatus.Open, TicketStatus.Pending, TicketStatus.OnHold, TicketStatus.Solved, TicketStatus.Closed })
+                                {
+                                    <option value="@status">@L.EnumText(status)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div>
+                            <label class="form-label">@L["Assign agent role"]</label>
+                            <select id="action-assign-role" class="form-select">
+                                <option value="">@L["No assignment"]</option>
+                                <option value="Agent helpdesk">@L["Role.Admin"]</option>
+                                <option value="Agent technique">@L["Role.agent"]</option>
+                                <option value="Manager">@L["Role.Manager"]</option>
+                                <option value="Utilisateur">@L["Role.Customer"]</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">@L["Set priority"]</label>
+                            <select id="action-priority" class="form-select">
+                                <option value="">@L["No change"]</option>
+                                @foreach (var priority in new[] { TicketPriority.Low, TicketPriority.Medium, TicketPriority.High, TicketPriority.Critical })
+                                {
+                                    <option value="@priority">@L.EnumText(priority)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="builder-block simulation-block">
+                    <h4>@L["Simulation"]</h4>
+                    <p class="simulation-subtitle">@L["Test this rule against sample ticket data before saving."]</p>
+                    <div class="grid-2">
+                        <div>
+                            <label class="form-label">@L["Sample status"]</label>
+                            <select id="sim-status" class="form-select">
+                                @foreach (var status in new[] { TicketStatus.Open, TicketStatus.Pending, TicketStatus.OnHold, TicketStatus.Solved, TicketStatus.Closed })
+                                {
+                                    <option value="@status">@L.EnumText(status)</option>
+                                }
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">@L["Sample priority"]</label>
+                            <select id="sim-priority" class="form-select">
+                                @foreach (var priority in new[] { TicketPriority.Low, TicketPriority.Medium, TicketPriority.High, TicketPriority.Critical })
+                                {
+                                    <option value="@priority">@L.EnumText(priority)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div>
+                            <label class="form-label">@L["Sample tags (comma-separated)"]</label>
+                            <input type="text" id="sim-tags" class="form-control" placeholder="@L["urgent, billing"]" />
+                        </div>
+                        <div>
+                            <label class="form-label">@L["Hours without reply"]</label>
+                            <input type="number" id="sim-hours" class="form-control" min="0" step="1" value="0" />
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-outline-primary btn-sm rounded-pill" data-simulate-rule>@L["Run simulation"]</button>
+                    <div class="simulation-result" data-simulation-result></div>
+                </div>
+
+                <div class="form-actions">
+                    <a class="btn btn-outline-secondary rounded-pill" asp-action="Index">@L["Cancel"]</a>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">@L["Save rule"]</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+
+<style>
+    .rule-editor-shell {
+        display: grid;
+        gap: 1rem;
+        background: #f9fafb;
+    }
+
+    .rule-editor-header,
+    .rule-editor-side,
+    .rule-editor-form {
+        border-radius: 1rem;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        background: var(--app-surface);
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    .rule-editor-header {
+        padding: 1rem 1.2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.8rem;
+    }
+
+    .rule-editor-header h2 {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--app-text);
+    }
+
+    .rule-editor-header p {
+        margin: 0.25rem 0 0;
+        color: #64748b;
+        font-size: 0.88rem;
+    }
+
+    .rule-editor-layout {
+        display: grid;
+        grid-template-columns: 300px minmax(0, 1fr);
+        gap: 1rem;
+        align-items: start;
+    }
+
+    .rule-editor-side {
+        padding: 0.9rem;
+        position: sticky;
+        top: 1rem;
+    }
+
+    .rule-editor-side h3 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+    .rule-editor-side p {
+        margin: 0.3rem 0 0.7rem;
+        font-size: 0.82rem;
+        color: #64748b;
+    }
+
+    .template-list {
+        display: grid;
+        gap: 0.55rem;
+    }
+
+    .template-tile {
+        border: 1px solid var(--app-border);
+        border-radius: 0.9rem;
+        background: var(--app-surface);
+        padding: 0.72rem;
+        text-align: left;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.6rem;
+        transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .template-tile:hover {
+        transform: translateY(-2px);
+        border-color: #93c5fd;
+        box-shadow: 0 10px 16px rgba(37, 99, 235, 0.12);
+    }
+
+    .template-icon {
+        width: 1.95rem;
+        height: 1.95rem;
+        border-radius: 0.62rem;
+        background: linear-gradient(145deg, #eff6ff, #dbeafe);
+        color: #1d4ed8;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .template-text {
+        display: grid;
+        gap: 0.18rem;
+        min-width: 0;
+    }
+
+    .template-text strong {
+        color: var(--app-text);
+        font-size: 0.87rem;
+    }
+
+    .template-text small {
+        color: #64748b;
+        font-size: 0.75rem;
+        line-height: 1.35;
+    }
+
+    .rule-editor-form {
+        padding: 1rem;
+    }
+
+    .builder-form {
+        display: grid;
+        gap: 0.85rem;
+    }
+
+    .field-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 180px;
+        gap: 0.75rem;
+    }
+
+    .builder-block {
+        border: 1px solid var(--app-border);
+        border-radius: 0.9rem;
+        background: #f8fafc;
+        padding: 0.72rem;
+    }
+
+    .builder-block h4 {
+        margin: 0 0 0.55rem;
+        font-size: 0.77rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #475569;
+        font-weight: 700;
+    }
+
+    .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.62rem;
+        margin-bottom: 0.62rem;
+    }
+
+    .grid-2:last-child {
+        margin-bottom: 0;
+    }
+
+    .simulation-block {
+        background: linear-gradient(180deg, #f8fafc, #f1f5f9);
+    }
+
+    .simulation-subtitle {
+        margin: -0.12rem 0 0.6rem;
+        color: #64748b;
+        font-size: 0.76rem;
+    }
+
+    .simulation-result {
+        margin-top: 0.55rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 0.75rem;
+        background: var(--app-surface);
+        padding: 0.55rem;
+        font-size: 0.76rem;
+        color: color-mix(in srgb, var(--app-text) 72%, transparent);
+    }
+
+    .simulation-result.is-pass {
+        border-color: #86efac;
+        background: #f0fdf4;
+    }
+
+    .simulation-result.is-fail {
+        border-color: #fecaca;
+        background: #fef2f2;
+    }
+
+    .simulation-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.35rem;
+        font-weight: 700;
+    }
+
+    .simulation-badge {
+        border-radius: 999px;
+        padding: 0.12rem 0.42rem;
+        font-size: 0.7rem;
+        font-weight: 700;
+    }
+
+    .simulation-badge.pass {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .simulation-badge.fail {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .simulation-list {
+        margin: 0;
+        padding-left: 1rem;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.65rem;
+    }
+
+    @@media (max-width: 1100px) {
+        .rule-editor-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .rule-editor-side {
+            position: static;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .field-grid,
+        .grid-2 {
+            grid-template-columns: 1fr;
+        }
+
+        .rule-editor-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .form-actions {
+            flex-direction: column-reverse;
+        }
+    }
+</style>
+
+@section Scripts {
+    <script>
+        (() => {
+            const form = document.getElementById('rule-editor-form');
+            if (!form) {
+                return;
+            }
+
+            const ruleName = document.getElementById('rule-name');
+            const ruleDescription = document.getElementById('rule-description');
+            const ruleTrigger = document.getElementById('rule-trigger');
+            const ruleConditionJson = document.getElementById('rule-condition-json');
+            const ruleActionJson = document.getElementById('rule-action-json');
+
+            const conditionStatus = document.getElementById('condition-status');
+            const conditionPriority = document.getElementById('condition-priority');
+            const conditionTag = document.getElementById('condition-tag');
+            const conditionHours = document.getElementById('condition-hours');
+
+            const actionEmail = document.getElementById('action-email');
+            const actionEmailTo = document.getElementById('action-email-to');
+            const actionDelay = document.getElementById('action-delay');
+            const actionTag = document.getElementById('action-tag');
+            const actionStatus = document.getElementById('action-status');
+            const actionAssignRole = document.getElementById('action-assign-role');
+            const actionPriority = document.getElementById('action-priority');
+
+            const simulationStatus = document.getElementById('sim-status');
+            const simulationPriority = document.getElementById('sim-priority');
+            const simulationTags = document.getElementById('sim-tags');
+            const simulationHours = document.getElementById('sim-hours');
+            const simulationButton = document.querySelector('[data-simulate-rule]');
+            const simulationResult = document.querySelector('[data-simulation-result]');
+
+            const i18n = {
+                simulationResult: @Html.Raw(JsonSerializer.Serialize(L["Simulation Result"].Value)),
+                matched: @Html.Raw(JsonSerializer.Serialize(L["Matched"].Value)),
+                notMatched: @Html.Raw(JsonSerializer.Serialize(L["Not matched"].Value)),
+                checks: @Html.Raw(JsonSerializer.Serialize(L["Checks"].Value)),
+                noConditions: @Html.Raw(JsonSerializer.Serialize(L["No conditions configured. Rule will always match."].Value)),
+                noActions: @Html.Raw(JsonSerializer.Serialize(L["No actions configured."].Value)),
+                actionsHeading: @Html.Raw(JsonSerializer.Serialize(L["Actions {0}"].Value)),
+                actionsToExecute: @Html.Raw(JsonSerializer.Serialize(L["to execute"].Value)),
+                actionsWouldExecute: @Html.Raw(JsonSerializer.Serialize(L["that would execute if matched"].Value)),
+                pass: @Html.Raw(JsonSerializer.Serialize(L["Pass"].Value)),
+                fail: @Html.Raw(JsonSerializer.Serialize(L["Fail"].Value)),
+                statusEquals: @Html.Raw(JsonSerializer.Serialize(L["Status equals {0}"].Value)),
+                priorityEquals: @Html.Raw(JsonSerializer.Serialize(L["Priority equals {0}"].Value)),
+                tagContains: @Html.Raw(JsonSerializer.Serialize(L["Tag contains {0}"].Value)),
+                hoursWithoutReply: @Html.Raw(JsonSerializer.Serialize(L["Hours without reply > {0}"].Value)),
+                waitHours: @Html.Raw(JsonSerializer.Serialize(L["Wait {0} hour(s)"].Value)),
+                sendEmailTemplate: @Html.Raw(JsonSerializer.Serialize(L["Send email template: {0}"].Value)),
+                sendEmailTo: @Html.Raw(JsonSerializer.Serialize(L["Send direct email to: {0}"].Value)),
+                addTag: @Html.Raw(JsonSerializer.Serialize(L["Add tag: {0}"].Value)),
+                changeStatus: @Html.Raw(JsonSerializer.Serialize(L["Change status to {0}"].Value)),
+                assignRole: @Html.Raw(JsonSerializer.Serialize(L["Assign agent from role {0}"].Value)),
+                setPriority: @Html.Raw(JsonSerializer.Serialize(L["Set priority to {0}"].Value))
+            };
+
+            const format = (template, ...values) => template.replace(/\{(\d+)\}/g, (_, i) => values[Number(i)] ?? '');
+
+            const jsonOrEmptyObject = (value) => {
+                if (!value || !value.trim()) {
+                    return {};
+                }
+
+                try {
+                    return JSON.parse(value);
+                } catch {
+                    return {};
+                }
+            };
+
+            const escapeHtml = (value) => String(value)
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#39;');
+
+            const fillBuilderFromPayload = (conditionObj, actionObj) => {
+                conditionStatus.value = conditionObj.statusEquals || '';
+                conditionPriority.value = conditionObj.priorityEquals || '';
+                conditionTag.value = conditionObj.tagContains || '';
+                conditionHours.value = Number.isFinite(conditionObj.hoursWithoutReplyGreaterThan)
+                    ? conditionObj.hoursWithoutReplyGreaterThan
+                    : '';
+
+                actionEmail.value = actionObj.sendEmailTemplate || '';
+                actionEmailTo.value = actionObj.sendEmailTo || '';
+                actionDelay.value = Number.isFinite(actionObj.delayHours) ? actionObj.delayHours : '';
+                actionTag.value = actionObj.addTag || '';
+                actionStatus.value = actionObj.setStatus || '';
+                actionAssignRole.value = actionObj.assignToRole || '';
+                actionPriority.value = actionObj.setPriority || '';
+            };
+
+            const serializeBuilderToJson = () => {
+                const condition = jsonOrEmptyObject(ruleConditionJson.value);
+                delete condition.statusEquals;
+                delete condition.priorityEquals;
+                delete condition.tagContains;
+                delete condition.hoursWithoutReplyGreaterThan;
+
+                if (conditionStatus.value) {
+                    condition.statusEquals = conditionStatus.value;
+                }
+                if (conditionPriority.value) {
+                    condition.priorityEquals = conditionPriority.value;
+                }
+                if (conditionTag.value.trim()) {
+                    condition.tagContains = conditionTag.value.trim();
+                }
+                if (conditionHours.value !== '') {
+                    condition.hoursWithoutReplyGreaterThan = Number(conditionHours.value);
+                }
+
+                const action = jsonOrEmptyObject(ruleActionJson.value);
+                delete action.sendEmailTemplate;
+                delete action.sendEmailTo;
+                delete action.delayHours;
+                delete action.addTag;
+                delete action.setStatus;
+                delete action.assignToRole;
+                delete action.setPriority;
+
+                if (actionEmail.value) {
+                    action.sendEmailTemplate = actionEmail.value;
+                }
+                if (actionEmailTo.value.trim()) {
+                    action.sendEmailTo = actionEmailTo.value.trim();
+                }
+                if (actionDelay.value !== '') {
+                    action.delayHours = Number(actionDelay.value);
+                }
+                if (actionTag.value.trim()) {
+                    action.addTag = actionTag.value.trim();
+                }
+                if (actionStatus.value) {
+                    action.setStatus = actionStatus.value;
+                }
+                if (actionAssignRole.value) {
+                    action.assignToRole = actionAssignRole.value;
+                }
+                if (actionPriority.value) {
+                    action.setPriority = actionPriority.value;
+                }
+
+                ruleConditionJson.value = JSON.stringify(condition);
+                ruleActionJson.value = JSON.stringify(action);
+            };
+
+            const renderSimulationResult = () => {
+                if (!simulationResult) {
+                    return;
+                }
+
+                serializeBuilderToJson();
+                const condition = jsonOrEmptyObject(ruleConditionJson.value);
+                const action = jsonOrEmptyObject(ruleActionJson.value);
+
+                const sampleTags = (simulationTags?.value || '')
+                    .split(',')
+                    .map((tag) => tag.trim().toLowerCase())
+                    .filter((tag) => tag.length > 0);
+                const sampleStatus = simulationStatus?.value || 'Open';
+                const samplePriority = simulationPriority?.value || 'Medium';
+                const sampleHours = Number(simulationHours?.value || 0);
+
+                const checks = [];
+
+                if (condition.statusEquals) {
+                    checks.push({
+                        label: format(i18n.statusEquals, condition.statusEquals),
+                        ok: sampleStatus === condition.statusEquals
+                    });
+                }
+
+                if (condition.priorityEquals) {
+                    checks.push({
+                        label: format(i18n.priorityEquals, condition.priorityEquals),
+                        ok: samplePriority === condition.priorityEquals
+                    });
+                }
+
+                if (condition.tagContains) {
+                    const expected = String(condition.tagContains).toLowerCase();
+                    checks.push({
+                        label: format(i18n.tagContains, condition.tagContains),
+                        ok: sampleTags.some((tag) => tag.includes(expected))
+                    });
+                }
+
+                if (Number.isFinite(condition.hoursWithoutReplyGreaterThan)) {
+                    checks.push({
+                        label: format(i18n.hoursWithoutReply, condition.hoursWithoutReplyGreaterThan),
+                        ok: sampleHours > Number(condition.hoursWithoutReplyGreaterThan)
+                    });
+                }
+
+                const passed = checks.every((check) => check.ok);
+                const actionLines = [];
+
+                if (action.delayHours) {
+                    actionLines.push(format(i18n.waitHours, action.delayHours));
+                }
+                if (action.sendEmailTemplate) {
+                    actionLines.push(format(i18n.sendEmailTemplate, action.sendEmailTemplate));
+                }
+                if (action.sendEmailTo) {
+                    actionLines.push(format(i18n.sendEmailTo, action.sendEmailTo));
+                }
+                if (action.addTag) {
+                    actionLines.push(format(i18n.addTag, action.addTag));
+                }
+                if (action.setStatus) {
+                    actionLines.push(format(i18n.changeStatus, action.setStatus));
+                }
+                if (action.assignToRole) {
+                    actionLines.push(format(i18n.assignRole, action.assignToRole));
+                }
+                if (action.setPriority) {
+                    actionLines.push(format(i18n.setPriority, action.setPriority));
+                }
+
+                const checksHtml = checks.length === 0
+                    ? `<li>${escapeHtml(i18n.noConditions)}</li>`
+                    : checks
+                        .map((check) => `<li>${escapeHtml(check.label)}: <strong>${check.ok ? escapeHtml(i18n.pass) : escapeHtml(i18n.fail)}</strong></li>`)
+                        .join('');
+
+                const actionsHtml = actionLines.length === 0
+                    ? `<li>${escapeHtml(i18n.noActions)}</li>`
+                    : actionLines.map((line) => `<li>${escapeHtml(line)}</li>`).join('');
+
+                simulationResult.classList.toggle('is-pass', passed);
+                simulationResult.classList.toggle('is-fail', !passed);
+                simulationResult.innerHTML = `
+                    <div class="simulation-title">
+                        <span>${escapeHtml(i18n.simulationResult)}</span>
+                        <span class="simulation-badge ${passed ? 'pass' : 'fail'}">${passed ? escapeHtml(i18n.matched) : escapeHtml(i18n.notMatched)}</span>
+                    </div>
+                    <div><strong>${escapeHtml(i18n.checks)}</strong></div>
+                    <ul class="simulation-list">${checksHtml}</ul>
+                    <div class="mt-2"><strong>${escapeHtml(format(i18n.actionsHeading, passed ? i18n.actionsToExecute : i18n.actionsWouldExecute))}</strong></div>
+                    <ul class="simulation-list">${actionsHtml}</ul>
+                `;
+            };
+
+            document.querySelectorAll('.template-tile').forEach((button) => {
+                button.addEventListener('click', () => {
+                    ruleName.value = button.dataset.templateName || '';
+                    ruleDescription.value = button.dataset.templateDescription || '';
+                    ruleTrigger.value = button.dataset.templateTrigger || String(@((int)RuleTriggerType.OnTicketCreated));
+
+                    const conditionObj = jsonOrEmptyObject(button.dataset.templateCondition || '{}');
+                    const actionObj = jsonOrEmptyObject(button.dataset.templateAction || '{}');
+                    ruleConditionJson.value = JSON.stringify(conditionObj);
+                    ruleActionJson.value = JSON.stringify(actionObj);
+                    fillBuilderFromPayload(conditionObj, actionObj);
+                    serializeBuilderToJson();
+                    renderSimulationResult();
+                    ruleName.focus();
+                });
+            });
+
+            document.querySelectorAll('#rule-editor-form input, #rule-editor-form select, #rule-editor-form textarea').forEach((el) => {
+                el.addEventListener('change', serializeBuilderToJson);
+                el.addEventListener('input', serializeBuilderToJson);
+            });
+
+            simulationButton?.addEventListener('click', renderSimulationResult);
+            [simulationStatus, simulationPriority, simulationTags, simulationHours].forEach((field) => {
+                field?.addEventListener('input', renderSimulationResult);
+                field?.addEventListener('change', renderSimulationResult);
+            });
+
+            form.addEventListener('submit', serializeBuilderToJson);
+
+            fillBuilderFromPayload(jsonOrEmptyObject(ruleConditionJson.value), jsonOrEmptyObject(ruleActionJson.value));
+            serializeBuilderToJson();
+            renderSimulationResult();
+        })();
+    </script>
+}

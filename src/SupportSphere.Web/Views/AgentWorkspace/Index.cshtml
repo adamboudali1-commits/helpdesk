@@ -1,0 +1,1434 @@
+@model SupportSphere.Web.ViewModels.AgentWorkspace.AgentWorkspaceViewModel
+@using System.Text.Json
+@using SupportSphere.Domain.Enums
+@using SupportSphere.Application.Abstractions.Security
+@inject ICurrentUserContext CurrentUser
+@{
+    ViewData["Title"] = L["agent Workspace"];
+
+    var allTickets = Model.Open
+        .Concat(Model.Pending)
+        .Concat(Model.Resolved)
+        .Concat(Model.Closed)
+        .OrderByDescending(t => TicketScore(t, CurrentUser.UserId))
+        .ThenBy(t => t.SlaDeadlineUtc ?? DateTime.MaxValue)
+        .ToList();
+
+    var criticalTickets = allTickets.Where(IsCriticalTicket).ToList();
+    var needsAttentionTickets = allTickets.Where(IsNeedsAttentionTicket).ToList();
+    var assignedToMeTickets = allTickets.Where(t => t.AssignedAgentId == CurrentUser.UserId).ToList();
+    var waitingForCustomerTickets = allTickets.Where(t => t.Status == TicketStatus.Pending).ToList();
+    var activeTickets = allTickets.Where(t => t.Status is TicketStatus.Open or TicketStatus.Pending or TicketStatus.OnHold).ToList();
+
+    var notificationsCount = criticalTickets.Count + waitingForCustomerTickets.Count(t => t.SlaDeadlineUtc.HasValue && t.SlaDeadlineUtc.Value <= DateTime.UtcNow.AddHours(2));
+    var notificationAlerts = criticalTickets
+        .Take(6)
+        .Select(t => new { Ticket = t, Type = L["Critical SLA risk"] })
+        .Concat(waitingForCustomerTickets
+            .Where(t => t.SlaDeadlineUtc.HasValue && t.SlaDeadlineUtc.Value <= DateTime.UtcNow.AddHours(2))
+            .Take(6)
+            .Select(t => new { Ticket = t, Type = L["Customer follow-up needed"] }))
+        .GroupBy(x => x.Ticket.Id)
+        .Select(g => g.First())
+        .Take(8)
+        .ToList();
+
+    var resolvedToday = Model.Resolved.Count(t => (t.UpdatedDateUtc ?? t.CreatedDateUtc).ToLocalTime().Date == DateTime.Now.Date);
+
+    var avgResponseHours = Model.Resolved
+        .Where(t => t.UpdatedDateUtc.HasValue)
+        .Select(t => (t.UpdatedDateUtc!.Value - t.CreatedDateUtc).TotalHours)
+        .DefaultIfEmpty(0)
+        .Average();
+
+    var performanceScore = resolvedToday >= 6 && avgResponseHours <= 4
+        ? L["Excellent"]
+        : resolvedToday >= 3 && avgResponseHours <= 8
+            ? L["Strong"]
+            : L["Stabilizing"];
+
+    var clientText = new
+    {
+        summaryUrgent = L["Urgent intervention required."].Value,
+        summaryAttention = L["Ticket requires elevated attention."].Value,
+        summaryStable = L["Ticket is stable and ready for next action."].Value,
+        customerLabel = L["Utilisateur"].Value,
+        lastContextLabel = L["Last context"].Value,
+        alertSlaRisk = L["SLA breach risk is high. Escalate or respond immediately."].Value,
+        alertRiskSignals = L["This ticket has risk signals. Prioritize next action in this cycle."].Value,
+        alertCurrentSla = L["Current SLA countdown"].Value
+    };
+}
+
+<div class="agent-command-center" id="agentCommandCenter">
+    <section class="workspace-smart-header card-panel">
+        <div class="agent-profile-wrap">
+            <div class="agent-avatar">@AvatarInitials(CurrentUser.DisplayName)</div>
+            <div class="agent-meta">
+                <h4>@CurrentUser.DisplayName</h4>
+                <div class="agent-status-row">
+                    <span class="status-dot status-online" id="agentStatusDot"></span>
+                    <form id="agentAvailabilityForm" asp-action="UpdateAvailability" method="post" style="margin: 0; padding: 0;">
+                        @Html.AntiForgeryToken()
+                        <select name="status" id="agentAvailability" class="form-select form-select-sm availability-select" aria-label="@L["agent Availability"]">
+                            <option value="Disponible" selected="@(Model.CurrentStatus == "Disponible")">@L["Disponible"]</option>
+                            <option value="Modéré" selected="@(Model.CurrentStatus == "Modéré")">@L["Modéré"]</option>
+                            <option value="Chargé" selected="@(Model.CurrentStatus == "Chargé")">@L["Chargé"]</option>
+                        </select>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="workspace-header-tools">
+            <div class="workspace-search-wrap">
+                <i class="bi bi-search"></i>
+                <input id="globalWorkspaceSearch" type="search" class="form-control" placeholder="@L["Search tickets, customers, or message content"]" />
+            </div>
+
+            <div class="notification-wrap">
+                <button type="button"
+                        class="btn btn-outline-secondary notification-btn"
+                        id="notificationToggle"
+                        aria-label="@L["Notifications"]"
+                        aria-expanded="false"
+                        aria-controls="notificationPanel">
+                    <i class="bi bi-bell"></i>
+                    <span class="notification-count">@notificationsCount</span>
+                </button>
+
+                <div class="notification-panel d-none" id="notificationPanel" role="dialog" aria-label="@L["Notifications"]">
+                    <div class="notification-panel-head">
+                        <strong>@L["Notifications"]</strong>
+                        <span>@notificationsCount</span>
+                    </div>
+
+                    @if (notificationAlerts.Count == 0)
+                    {
+                        <div class="notification-empty">@L["No active alerts right now."]</div>
+                    }
+                    else
+                    {
+                        <ul class="notification-list">
+                            @foreach (var alert in notificationAlerts)
+                            {
+                                var localizedTitle = L.TextOrDefault($"Seed.{alert.Ticket.Title}", alert.Ticket.Title);
+                                <li>
+                                    <a asp-controller="Tickets" asp-action="Details" asp-route-id="@alert.Ticket.Id">
+                                        <div class="notification-title">@alert.Ticket.TicketNumber - @localizedTitle</div>
+                                        <div class="notification-meta">@alert.Type - @FormatSlaCountdown(alert.Ticket.SlaDeadlineUtc)</div>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="micro-analytics-grid" id="analyticsStrip">
+        <article class="micro-card card-panel">
+            <div class="micro-label">@L["Tickets Resolved Today"]</div>
+            <div class="micro-value">@resolvedToday</div>
+        </article>
+        <article class="micro-card card-panel">
+            <div class="micro-label">@L["Average Response Time"]</div>
+            <div class="micro-value">@DisplayHours(avgResponseHours)</div>
+        </article>
+        <article class="micro-card card-panel">
+            <div class="micro-label">@L["Active Tickets"]</div>
+            <div class="micro-value">@activeTickets.Count</div>
+        </article>
+    </section>
+
+    <section class="priority-engine" id="priorityEngine">
+        <button type="button" class="priority-card card-panel active" data-filter="all">
+            <div class="priority-title">@L["All Queue"]</div>
+            <div class="priority-count">@allTickets.Count</div>
+        </button>
+        <button type="button" class="priority-card card-panel tone-critical" data-filter="critical">
+            <div class="priority-title">@L["Critical"]</div>
+            <div class="priority-count">@criticalTickets.Count</div>
+            <div class="priority-meta">@L["SLA about to expire"]</div>
+        </button>
+        <button type="button" class="priority-card card-panel tone-attention" data-filter="attention">
+            <div class="priority-title">@L["Needs Attention"]</div>
+            <div class="priority-count">@needsAttentionTickets.Count</div>
+            <div class="priority-meta">@L["High risk or stale"]</div>
+        </button>
+        <button type="button" class="priority-card card-panel tone-assigned" data-filter="assigned">
+            <div class="priority-title">@L["Assigned To Me"]</div>
+            <div class="priority-count">@assignedToMeTickets.Count</div>
+            <div class="priority-meta">@L["Direct ownership"]</div>
+        </button>
+    </section>
+
+    <div class="row g-4 align-items-start">
+        <div class="col-xxl-8 col-xl-8">
+            <section class="ticket-queue card-panel" id="ticketQueueSection">
+                <div class="queue-head">
+                    <div>
+                        <h5>@L["Smart Ticket Queue"]</h5>
+                        <p>@L["Prioritized by urgency, ownership, and SLA pressure."]</p>
+                    </div>
+                    <div class="queue-stats">
+                        <span id="visibleQueueCount">@allTickets.Count</span>
+                        <small>@L["visible"]</small>
+                    </div>
+                </div>
+
+                <div class="ticket-grid" id="ticketQueueGrid">
+                    @foreach (var ticket in allTickets)
+                    {
+                        var localizedTitle = L.TextOrDefault($"Seed.{ticket.Title}", ticket.Title);
+                        var latestComment = ticket.Comments.OrderByDescending(c => c.CreatedDateUtc).FirstOrDefault();
+                        var previewSource = latestComment?.Body ?? ticket.Description;
+                        var localizedPreview = L.TextOrDefault($"Seed.{previewSource}", previewSource);
+                        var isAssignedToMe = ticket.AssignedAgentId == CurrentUser.UserId;
+                        var isCritical = IsCriticalTicket(ticket);
+                        var needsAttention = IsNeedsAttentionTicket(ticket);
+                        var slaCountdown = FormatSlaCountdown(ticket.SlaDeadlineUtc);
+
+                        <article class="ticket-work-card @(isCritical ? "urgent" : string.Empty)"
+                                 data-ticket-id="@ticket.Id"
+                                 data-search="@($"{localizedTitle} {ticket.RequesterName} {localizedPreview} {ticket.TicketNumber}".ToLowerInvariant())"
+                                 data-critical="@(isCritical ? "true" : "false")"
+                                 data-attention="@(needsAttention ? "true" : "false")"
+                                 data-assigned="@(isAssignedToMe ? "true" : "false")"
+                                 data-waiting="@(ticket.Status == TicketStatus.Pending ? "true" : "false")"
+                                 data-title="@localizedTitle"
+                                 data-Customer="@ticket.RequesterName"
+                                 data-priority="@L.EnumText(ticket.Priority)"
+                                 data-status="@L.EnumText(ticket.Status)"
+                                 data-preview="@localizedPreview"
+                                 data-sla="@slaCountdown"
+                                 data-details-url="@(Url.Action("Details", "Tickets", new { id = ticket.Id }) ?? "#")"
+                                 data-assignee="@(string.IsNullOrWhiteSpace(ticket.AssignedAgentName) ? L["Unassigned"] : ticket.AssignedAgentName)">
+                            <div class="ticket-topline">
+                                <div>
+                                    <div class="ticket-code">@ticket.TicketNumber</div>
+                                    <h6>@localizedTitle</h6>
+                                </div>
+                                <div class="ticket-badges">
+                                    <span class="badge-priority @PriorityClass(ticket.Priority)">@L.EnumText(ticket.Priority)</span>
+                                    <span class="badge-status @StatusClass(ticket.Status)">@L.EnumText(ticket.Status)</span>
+                                </div>
+                            </div>
+
+                            <div class="ticket-meta-row">
+                                <span><i class="bi bi-person"></i>@ticket.RequesterName</span>
+                                <span><i class="bi bi-hourglass-split"></i><span class="sla-countdown @SlaClass(ticket.SlaDeadlineUtc)">@slaCountdown</span></span>
+                            </div>
+
+                            <p class="ticket-preview">@localizedPreview</p>
+
+                            <div class="ticket-actions" data-stop-selection="true">
+                                <a class="btn btn-sm btn-primary" asp-controller="Tickets" asp-action="Details" asp-route-id="@ticket.Id">
+                                    <i class="bi bi-reply"></i>@L["Reply"]
+                                </a>
+
+                                <form asp-controller="Tickets" asp-action="UpdateStatus" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@ticket.Id" />
+                                    <input type="hidden" name="status" value="@TicketStatus.Closed" />
+                                    <input type="hidden" name="stayOnList" value="true" />
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-check2-circle"></i>@L["Close"]</button>
+                                </form>
+
+                                <form asp-controller="Tickets" asp-action="Assign" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@ticket.Id" />
+                                    <input type="hidden" name="agentId" value="@CurrentUser.UserId" />
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-person-plus"></i>@L["Assign"]</button>
+                                </form>
+                            </div>
+                        </article>
+                    }
+                </div>
+
+                <div id="emptyQueueState" class="empty-queue-state d-none">
+                    <i class="bi bi-inboxes"></i>
+                    <div>
+                        <strong>@L["No tickets match this view."]</strong>
+                        <p>@L["Try a different priority filter or clear your search query."]</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-xxl-4 col-xl-4">
+            <aside class="copilot-sidebar" id="copilotSidebar">
+                <section class="card-panel copilot-card">
+                    <h6><i class="bi bi-chat-left-text"></i>@L["Suggested Replies"]</h6>
+                    <div class="suggested-replies" id="suggestedReplies">
+                        @foreach (var reply in Model.QuickReplies.Take(6))
+                        {
+                            var localizedReply = L.TextOrDefault($"Seed.{reply}", reply);
+                            <button type="button" class="reply-template" data-template="@localizedReply">@localizedReply</button>
+                        }
+                    </div>
+                </section>
+
+                <section class="card-panel copilot-card">
+                    <h6><i class="bi bi-exclamation-triangle"></i>@L["SLA Alerts"]</h6>
+                    <ul id="slaAlerts" class="copilot-list">
+                        <li>@L["SLA risk details will appear after selecting a ticket."]</li>
+                    </ul>
+                </section>
+
+                <section class="card-panel copilot-card">
+                    <h6><i class="bi bi-info-circle"></i>@L["Context Insights"]</h6>
+                    <ul class="copilot-list">
+                        <li><strong>@L["Assigned agent"]:</strong> <span id="contextAssignee">@L["Not selected"]</span></li>
+                        <li><strong>@L["Ticket Status"]:</strong> <span id="contextStatus">@L["Not selected"]</span></li>
+                        <li><strong>@L["Ticket Priority"]:</strong> <span id="contextPriority">@L["Not selected"]</span></li>
+                        @foreach (var macro in Model.Macros.Take(3))
+                        {
+                            <li>@L.TextOrDefault($"Seed.{macro}", macro)</li>
+                        }
+                    </ul>
+                </section>
+            </aside>
+        </div>
+    </div>
+
+    <div class="quick-action-bar card-panel" id="quickActionBar">
+        <button type="button" id="takeNextTicket" class="btn btn-primary"><i class="bi bi-skip-forward"></i>@L["Take Next Ticket"]</button>
+        <button type="button" id="refreshWorkspace" class="btn btn-outline-secondary"><i class="bi bi-arrow-clockwise"></i>@L["Refresh"]</button>
+
+        <div class="dropdown">
+            <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-lightning-charge"></i>@L["Quick Reply Templates"]
+            </button>
+            <ul class="dropdown-menu">
+                @foreach (var reply in Model.QuickReplies.Take(8))
+                {
+                    var localizedReply = L.TextOrDefault($"Seed.{reply}", reply);
+                    <li><button type="button" class="dropdown-item quick-template-item" data-template="@localizedReply">@localizedReply</button></li>
+                }
+            </ul>
+        </div>
+
+        <form asp-controller="Tickets" asp-action="Assign" method="post" id="quickAssignForm" class="d-inline-flex">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" id="quickAssignTicketId" value="" />
+            <input type="hidden" name="agentId" value="@CurrentUser.UserId" />
+            <button type="submit" class="btn btn-outline-secondary" id="quickAssignButton" disabled>
+                <i class="bi bi-person-check"></i>@L["Assign Instantly"]
+            </button>
+        </form>
+
+        <a href="#" id="quickReplyLink" class="btn btn-outline-secondary disabled" tabindex="-1" aria-disabled="true">
+            <i class="bi bi-chat-left-dots"></i>@L["Open Reply"]
+        </a>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var root = document.getElementById("agentCommandCenter");
+            if (!root) {
+                return;
+            }
+
+            var searchInput = document.getElementById("globalWorkspaceSearch");
+            var filterButtons = Array.from(root.querySelectorAll(".priority-card"));
+            var ticketCards = Array.from(root.querySelectorAll(".ticket-work-card"));
+            var emptyState = document.getElementById("emptyQueueState");
+            var visibleCount = document.getElementById("visibleQueueCount");
+            var takeNextTicketButton = document.getElementById("takeNextTicket");
+            var refreshWorkspaceButton = document.getElementById("refreshWorkspace");
+            var availabilitySelect = document.getElementById("agentAvailability");
+            var statusDot = document.getElementById("agentStatusDot");
+
+            var copilotTitle = document.getElementById("copilotTicketTitle");
+            var copilotSummary = document.getElementById("copilotSummary");
+            var contextAssignee = document.getElementById("contextAssignee");
+            var contextStatus = document.getElementById("contextStatus");
+            var contextPriority = document.getElementById("contextPriority");
+            var slaAlerts = document.getElementById("slaAlerts");
+
+            var quickAssignTicketId = document.getElementById("quickAssignTicketId");
+            var quickAssignButton = document.getElementById("quickAssignButton");
+            var quickReplyLink = document.getElementById("quickReplyLink");
+            var notificationToggle = document.getElementById("notificationToggle");
+            var notificationPanel = document.getElementById("notificationPanel");
+
+            var i18n = @Html.Raw(JsonSerializer.Serialize(clientText));
+
+            var selectedTicket = null;
+            var activeFilter = "all";
+
+            function setAvailabilityTone(value) {
+                if (!statusDot) {
+                    return;
+                }
+
+                statusDot.className = "status-dot";
+                // clean value for CSS class
+                var safeVal = value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+                statusDot.classList.add("status-" + safeVal);
+            }
+
+            function isVisible(card) {
+                return card.getAttribute("data-visible") === "true";
+            }
+
+            function matchesFilter(card) {
+                if (activeFilter === "critical") {
+                    return card.dataset.critical === "true";
+                }
+
+                if (activeFilter === "attention") {
+                    return card.dataset.attention === "true";
+                }
+
+                if (activeFilter === "assigned") {
+                    return card.dataset.assigned === "true";
+                }
+
+                if (activeFilter === "waiting") {
+                    return card.dataset.waiting === "true";
+                }
+
+                return true;
+            }
+
+            function matchesSearch(card, query) {
+                if (!query) {
+                    return true;
+                }
+
+                return (card.dataset.search || "").indexOf(query) !== -1;
+            }
+
+            function updateCopilot(card) {
+                if (!card) {
+                    return;
+                }
+
+                var title = card.dataset.title || "";
+                var Customer = card.dataset.Customer || "";
+                var priority = card.dataset.priority || "";
+                var status = card.dataset.status || "";
+                var preview = card.dataset.preview || "";
+                var sla = card.dataset.sla || "";
+                var assignee = card.dataset.assignee || "";
+                var isCritical = card.dataset.critical === "true";
+                var needsAttention = card.dataset.attention === "true";
+
+                if (copilotTitle) {
+                    copilotTitle.textContent = title;
+                }
+
+                if (copilotSummary) {
+                    var summaryTone = isCritical
+                        ? i18n.summaryUrgent + " "
+                        : needsAttention
+                            ? i18n.summaryAttention + " "
+                            : i18n.summaryStable + " ";
+                    copilotSummary.textContent = summaryTone + i18n.customerLabel + ": " + Customer + ". " + i18n.lastContextLabel + ": " + preview;
+                }
+
+                if (contextAssignee) {
+                    contextAssignee.textContent = assignee;
+                }
+
+                if (contextStatus) {
+                    contextStatus.textContent = status;
+                }
+
+                if (contextPriority) {
+                    contextPriority.textContent = priority;
+                }
+
+                if (slaAlerts) {
+                    slaAlerts.innerHTML = "";
+                    var items = [];
+
+                    if (isCritical) {
+                        items.push(i18n.alertSlaRisk);
+                    }
+
+                    if (needsAttention) {
+                        items.push(i18n.alertRiskSignals);
+                    }
+
+                    items.push(i18n.alertCurrentSla + ": " + sla + ".");
+
+                    items.forEach(function (text) {
+                        var li = document.createElement("li");
+                        li.textContent = text;
+                        slaAlerts.appendChild(li);
+                    });
+                }
+
+                if (quickAssignTicketId) {
+                    quickAssignTicketId.value = card.dataset.ticketId || "";
+                }
+
+                if (quickAssignButton) {
+                    quickAssignButton.disabled = !(card.dataset.ticketId || "");
+                }
+
+                if (quickReplyLink) {
+                    var url = card.dataset.detailsUrl || "#";
+                    quickReplyLink.href = url;
+                    quickReplyLink.classList.remove("disabled");
+                    quickReplyLink.removeAttribute("aria-disabled");
+                    quickReplyLink.removeAttribute("tabindex");
+                }
+            }
+
+            function selectTicket(card) {
+                if (!card) {
+                    return;
+                }
+
+                ticketCards.forEach(function (item) {
+                    item.classList.remove("is-selected");
+                });
+
+                card.classList.add("is-selected");
+                selectedTicket = card;
+                updateCopilot(card);
+            }
+
+            function applyFilters() {
+                var query = (searchInput && searchInput.value ? searchInput.value : "").trim().toLowerCase();
+                var visibleItems = 0;
+
+                ticketCards.forEach(function (card) {
+                    var visible = matchesFilter(card) && matchesSearch(card, query);
+                    card.style.display = visible ? "flex" : "none";
+                    card.setAttribute("data-visible", visible ? "true" : "false");
+                    if (visible) {
+                        visibleItems += 1;
+                    }
+                });
+
+                if (visibleCount) {
+                    visibleCount.textContent = visibleItems.toString();
+                }
+
+                if (emptyState) {
+                    emptyState.classList.toggle("d-none", visibleItems !== 0);
+                }
+
+                if ((!selectedTicket || !isVisible(selectedTicket)) && visibleItems > 0) {
+                    var firstVisible = ticketCards.find(isVisible);
+                    if (firstVisible) {
+                        selectTicket(firstVisible);
+                    }
+                }
+            }
+
+            filterButtons.forEach(function (button) {
+                button.addEventListener("click", function () {
+                    filterButtons.forEach(function (item) { item.classList.remove("active"); });
+                    button.classList.add("active");
+                    activeFilter = button.dataset.filter || "all";
+                    applyFilters();
+                });
+            });
+
+            if (searchInput) {
+                searchInput.addEventListener("input", applyFilters);
+            }
+
+            ticketCards.forEach(function (card) {
+                card.addEventListener("click", function (event) {
+                    if (event.target.closest("a, button, form, [data-stop-selection='true']")) {
+                        return;
+                    }
+
+                    selectTicket(card);
+                });
+            });
+
+            if (takeNextTicketButton) {
+                takeNextTicketButton.addEventListener("click", function () {
+                    var nextTicket = ticketCards.find(isVisible);
+                    if (!nextTicket) {
+                        return;
+                    }
+
+                    selectTicket(nextTicket);
+                    nextTicket.scrollIntoView({ behavior: "smooth", block: "center" });
+                });
+            }
+
+            if (refreshWorkspaceButton) {
+                refreshWorkspaceButton.addEventListener("click", function () {
+                    window.location.reload();
+                });
+            }
+
+            if (availabilitySelect) {
+                availabilitySelect.addEventListener("change", function () {
+                    var val = availabilitySelect.value || "Disponible";
+                    setAvailabilityTone(val);
+                    
+                    var form = document.getElementById("agentAvailabilityForm");
+                    var formData = new FormData(form);
+                    fetch(form.action, {
+                        method: form.method,
+                        body: formData
+                    }).catch(console.error);
+                });
+                setAvailabilityTone(availabilitySelect.value || "Disponible");
+            }
+
+            if (notificationToggle && notificationPanel) {
+                var closeNotifications = function () {
+                    notificationPanel.classList.add("d-none");
+                    notificationToggle.setAttribute("aria-expanded", "false");
+                };
+
+                notificationToggle.addEventListener("click", function (event) {
+                    event.stopPropagation();
+                    var willOpen = notificationPanel.classList.contains("d-none");
+                    notificationPanel.classList.toggle("d-none", !willOpen);
+                    notificationToggle.setAttribute("aria-expanded", willOpen ? "true" : "false");
+                });
+
+                notificationPanel.addEventListener("click", function (event) {
+                    event.stopPropagation();
+                });
+
+                document.addEventListener("click", closeNotifications);
+                document.addEventListener("keydown", function (event) {
+                    if (event.key === "Escape") {
+                        closeNotifications();
+                    }
+                });
+            }
+
+            root.querySelectorAll(".reply-template, .quick-template-item").forEach(function (button) {
+                button.addEventListener("click", function () {
+                    if (!selectedTicket) {
+                        return;
+                    }
+
+                    var detailsUrl = selectedTicket.dataset.detailsUrl || "#";
+                    window.location.href = detailsUrl;
+                });
+            });
+
+            if (ticketCards.length > 0) {
+                selectTicket(ticketCards[0]);
+            }
+
+            applyFilters();
+        })();
+    </script>
+}
+
+<style>
+    .agent-command-center {
+        --surface: var(--app-surface);
+        --surface-soft: #fcfdff;
+        --ink: #0f172a;
+        --muted: #64748b;
+        --line: #e2e8f0;
+        --brand: #1d4ed8;
+        --brand-strong: #1e40af;
+        --shadow: 0 14px 30px rgba(15, 23, 42, 0.07);
+        color: var(--ink);
+    }
+
+    .workspace-smart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        border-radius: 16px;
+        margin-bottom: 1rem;
+        background: var(--app-surface);
+    }
+
+    .agent-profile-wrap {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .agent-avatar {
+        width: 2.8rem;
+        height: 2.8rem;
+        border-radius: 999px;
+        border: 1px solid #dbeafe;
+        background: var(--app-surface);
+        box-shadow: inset 0 0 0 4px #eff6ff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        color: #1d4ed8;
+    }
+
+    .agent-meta h4 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 700;
+        font-family: "Sora", "Plus Jakarta Sans", sans-serif;
+    }
+
+    .agent-status-row {
+        margin-top: 0.35rem;
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+    }
+
+    .status-dot {
+        width: 0.6rem;
+        height: 0.6rem;
+        border-radius: 999px;
+        display: inline-block;
+    }
+
+    .status-dot.status-disponible { background: #16a34a; }
+    .status-dot.status-modere { background: #eab308; }
+    .status-dot.status-charge { background: #f97316; }
+
+    .availability-select {
+        min-width: 8.4rem;
+        border-radius: 10px;
+        border-color: var(--app-border);
+        background: var(--app-surface);
+    }
+
+    .workspace-header-tools {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    .workspace-search-wrap {
+        min-width: min(28rem, 48vw);
+        position: relative;
+    }
+
+    .workspace-search-wrap i {
+        position: absolute;
+        left: 0.7rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #64748b;
+    }
+
+    .workspace-search-wrap input {
+        border-radius: 10px;
+        border-color: var(--app-border);
+        padding-left: 2rem;
+        background: var(--app-surface);
+    }
+
+    .notification-btn {
+        position: relative;
+        border-radius: 10px;
+        border-color: var(--app-border);
+        background: var(--app-surface);
+    }
+
+    .notification-wrap {
+        position: relative;
+    }
+
+    .notification-panel {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 0.45rem);
+        width: min(24rem, 86vw);
+        background: var(--app-surface);
+        border: 1px solid #dbe6f5;
+        border-radius: 12px;
+        box-shadow: 0 18px 34px rgba(15, 23, 42, 0.16);
+        z-index: 50;
+        overflow: hidden;
+    }
+
+    .notification-panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.55rem 0.7rem;
+        border-bottom: 1px solid #e2e8f0;
+        background: #f8fafc;
+        font-size: 0.8rem;
+    }
+
+    .notification-empty {
+        padding: 0.75rem;
+        color: #64748b;
+        font-size: 0.8rem;
+    }
+
+    .notification-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        max-height: 18rem;
+        overflow: auto;
+    }
+
+    .notification-list li + li {
+        border-top: 1px solid #f1f5f9;
+    }
+
+    .notification-list a {
+        display: block;
+        padding: 0.62rem 0.7rem;
+        text-decoration: none;
+    }
+
+    .notification-list a:hover {
+        background: #f8fafc;
+    }
+
+    .notification-title {
+        color: var(--app-text);
+        font-size: 0.79rem;
+        font-weight: 700;
+        line-height: 1.35;
+    }
+
+    .notification-meta {
+        margin-top: 0.12rem;
+        color: #64748b;
+        font-size: 0.72rem;
+    }
+
+    .notification-count {
+        position: absolute;
+        top: -0.35rem;
+        right: -0.32rem;
+        min-width: 1.1rem;
+        height: 1.1rem;
+        border-radius: 999px;
+        background: #dc2626;
+        color: #ffffff;
+        font-size: 0.66rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .micro-analytics-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        transition: opacity 0.25s ease, transform 0.25s ease, max-height 0.25s ease;
+    }
+
+    .micro-card {
+        border-radius: 14px;
+        padding: 0.9rem;
+        background: var(--app-surface);
+        min-height: 88px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .micro-label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 700;
+        color: var(--muted);
+    }
+
+    .micro-value {
+        margin-top: 0.25rem;
+        font-size: 1.25rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+    }
+
+    .micro-performance {
+        color: #1d4ed8;
+    }
+
+    .priority-engine {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        transition: opacity 0.25s ease, transform 0.25s ease, max-height 0.25s ease;
+    }
+
+    .priority-card {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 0.85rem;
+        text-align: left;
+        background: var(--app-surface);
+        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .priority-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow);
+    }
+
+    .priority-card.active {
+        border-color: #93c5fd;
+        box-shadow: 0 10px 24px rgba(29, 78, 216, 0.16);
+    }
+
+    .priority-title {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: color-mix(in srgb, var(--app-text) 72%, transparent);
+    }
+
+    .priority-count {
+        margin-top: 0.2rem;
+        font-size: 1.35rem;
+        font-weight: 800;
+    }
+
+    .priority-meta {
+        margin-top: 0.18rem;
+        font-size: 0.7rem;
+        color: #64748b;
+    }
+
+    .tone-critical .priority-count { color: #b91c1c; }
+    .tone-attention .priority-count { color: #b45309; }
+    .tone-assigned .priority-count { color: #1d4ed8; }
+    .tone-waiting .priority-count { color: #475569; }
+
+    .ticket-queue {
+        border-radius: 16px;
+        padding: 1rem;
+        background: var(--app-surface);
+    }
+
+    .queue-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 0.75rem;
+        margin-bottom: 0.9rem;
+    }
+
+    .queue-head h5 {
+        margin: 0;
+        font-weight: 700;
+    }
+
+    .queue-head p {
+        margin: 0.25rem 0 0;
+        color: var(--muted);
+        font-size: 0.86rem;
+    }
+
+    .queue-stats {
+        text-align: right;
+        line-height: 1;
+    }
+
+    .queue-stats span {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: #1d4ed8;
+    }
+
+    .queue-stats small {
+        display: block;
+        color: var(--muted);
+        margin-top: 0.2rem;
+    }
+
+    .ticket-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+    }
+
+    .ticket-work-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        border: 1px solid #dbe6f5;
+        border-radius: 14px;
+        padding: 0.9rem;
+        background: var(--app-surface);
+        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, opacity 0.25s ease, max-height 0.25s ease, padding 0.25s ease;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+        cursor: pointer;
+        min-height: 230px;
+    }
+
+    .ticket-work-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px rgba(15, 23, 42, 0.09);
+    }
+
+    .ticket-work-card.is-selected {
+        border-color: #60a5fa;
+        box-shadow: 0 14px 28px rgba(37, 99, 235, 0.16);
+    }
+
+    .ticket-work-card.urgent {
+        border-color: #fecaca;
+        box-shadow: 0 10px 22px rgba(185, 28, 28, 0.12);
+    }
+
+    .ticket-topline {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+
+    .ticket-code {
+        font-size: 0.72rem;
+        color: #64748b;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+    }
+
+    .ticket-topline h6 {
+        margin: 0.2rem 0 0;
+        font-size: 0.95rem;
+        line-height: 1.35;
+        font-weight: 700;
+    }
+
+    .ticket-badges {
+        display: inline-flex;
+        gap: 0.35rem;
+        flex-wrap: wrap;
+        justify-content: end;
+    }
+
+    .badge-priority,
+    .badge-status {
+        padding: 0.18rem 0.48rem;
+        border-radius: 999px;
+        font-size: 0.68rem;
+        font-weight: 700;
+        border: 1px solid transparent;
+    }
+
+    .badge-priority.priority-critical { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+    .badge-priority.priority-high { background: #ffedd5; color: #9a3412; border-color: #fdba74; }
+    .badge-priority.priority-medium { background: #e0f2fe; color: #075985; border-color: #bae6fd; }
+    .badge-priority.priority-low { background: #ecfeff; color: #0f766e; border-color: #99f6e4; }
+
+    .badge-status.status-open { background: #dbeafe; color: #1d4ed8; border-color: #bfdbfe; }
+    .badge-status.status-pending { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .badge-status.status-solved { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .badge-status.status-closed { background: #e2e8f0; color: color-mix(in srgb, var(--app-text) 72%, transparent); border-color: var(--app-border); }
+    .badge-status.status-onhold { background: #f8fafc; color: #475569; border-color: var(--app-border); }
+
+    .ticket-meta-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.6rem;
+        font-size: 0.77rem;
+        color: #475569;
+    }
+
+    .ticket-meta-row span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.28rem;
+    }
+
+    .sla-countdown.sla-critical { color: #b91c1c; font-weight: 700; }
+    .sla-countdown.sla-warning { color: #b45309; font-weight: 700; }
+    .sla-countdown.sla-normal { color: #1e3a8a; font-weight: 600; }
+    .sla-countdown.sla-none { color: #64748b; }
+
+    .ticket-preview {
+        margin: 0;
+        color: #475569;
+        font-size: 0.84rem;
+        line-height: 1.55;
+        min-height: 3.7em;
+    }
+
+    .ticket-actions {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+    }
+
+    .ticket-actions .btn {
+        border-radius: 10px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .ticket-actions .btn-primary {
+        background: linear-gradient(135deg, var(--brand), var(--brand-strong));
+        border: none;
+    }
+
+    .empty-queue-state {
+        margin-top: 0.8rem;
+        border: 1px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: 1rem;
+        display: flex;
+        gap: 0.7rem;
+        color: #64748b;
+        background: var(--app-surface);
+    }
+
+    .empty-queue-state i {
+        font-size: 1.2rem;
+    }
+
+    .empty-queue-state p {
+        margin: 0.2rem 0 0;
+    }
+
+    .copilot-sidebar {
+        position: sticky;
+        top: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+    }
+
+    .copilot-card {
+        border-radius: 14px;
+        padding: 0.9rem;
+        background: var(--app-surface);
+    }
+
+    .copilot-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+    }
+
+    .copilot-head h6 {
+        margin: 0;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .copilot-pill {
+        border-radius: 999px;
+        padding: 0.16rem 0.45rem;
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+        background: #eff6ff;
+    }
+
+    .copilot-card h5 {
+        margin: 0;
+        font-size: 1rem;
+    }
+
+    .copilot-card p {
+        margin: 0.35rem 0 0;
+        color: #475569;
+        line-height: 1.55;
+        font-size: 0.86rem;
+    }
+
+    .suggested-replies {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+    }
+
+    .reply-template {
+        text-align: left;
+        border: 1px solid #dbe6f5;
+        background: var(--app-surface);
+        border-radius: 10px;
+        padding: 0.48rem 0.55rem;
+        font-size: 0.78rem;
+        color: color-mix(in srgb, var(--app-text) 72%, transparent);
+        transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .reply-template:hover {
+        border-color: #93c5fd;
+        transform: translateY(-1px);
+    }
+
+    .copilot-list {
+        margin: 0;
+        padding-left: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        color: #475569;
+        font-size: 0.82rem;
+    }
+
+    .quick-action-bar {
+        position: sticky;
+        bottom: 0.8rem;
+        margin-top: 1rem;
+        border-radius: 14px;
+        padding: 0.65rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+        background: var(--app-surface);
+        z-index: 5;
+    }
+
+    .quick-action-bar .btn {
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-weight: 700;
+    }
+
+    @@media (max-width: 1399.98px) {
+        .priority-engine {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .ticket-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 1199.98px) {
+        .workspace-smart-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .workspace-header-tools {
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .workspace-search-wrap {
+            min-width: 100%;
+        }
+
+        .micro-analytics-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .copilot-sidebar {
+            position: static;
+        }
+    }
+
+    @@media (max-width: 767.98px) {
+        .micro-analytics-grid,
+        .priority-engine {
+            grid-template-columns: 1fr;
+        }
+
+        .queue-head {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .queue-stats {
+            text-align: left;
+        }
+
+        .quick-action-bar {
+            bottom: 0.4rem;
+        }
+    }
+</style>
+
+@functions {
+    private static string PriorityClass(TicketPriority priority)
+    {
+        return priority switch
+        {
+            TicketPriority.Critical => "priority-critical",
+            TicketPriority.High => "priority-high",
+            TicketPriority.Medium => "priority-medium",
+            _ => "priority-low"
+        };
+    }
+
+    private static string StatusClass(TicketStatus status)
+    {
+        return status switch
+        {
+            TicketStatus.Open => "status-open",
+            TicketStatus.Pending => "status-pending",
+            TicketStatus.Solved => "status-solved",
+            TicketStatus.Closed => "status-closed",
+            _ => "status-onhold"
+        };
+    }
+
+    private static bool IsCriticalTicket(SupportSphere.Application.DTOs.Tickets.TicketDto ticket)
+    {
+        if (ticket.Status is TicketStatus.Closed or TicketStatus.Solved)
+        {
+            return false;
+        }
+
+        if (ticket.Priority == TicketPriority.Critical)
+        {
+            return true;
+        }
+
+        if (!ticket.SlaDeadlineUtc.HasValue)
+        {
+            return false;
+        }
+
+        return ticket.SlaDeadlineUtc.Value <= DateTime.UtcNow.AddHours(4);
+    }
+
+    private static bool IsNeedsAttentionTicket(SupportSphere.Application.DTOs.Tickets.TicketDto ticket)
+    {
+        if (ticket.Status is TicketStatus.Closed or TicketStatus.Solved)
+        {
+            return false;
+        }
+
+        if (ticket.Priority is TicketPriority.High or TicketPriority.Critical)
+        {
+            return true;
+        }
+
+        var lastTouchUtc = ticket.UpdatedDateUtc ?? ticket.CreatedDateUtc;
+        return lastTouchUtc <= DateTime.UtcNow.AddHours(-12);
+    }
+
+    private string FormatSlaCountdown(DateTime? deadlineUtc)
+    {
+        if (!deadlineUtc.HasValue)
+        {
+            return L["No SLA"].Value;
+        }
+
+        var remaining = deadlineUtc.Value - DateTime.UtcNow;
+        if (remaining.TotalMinutes <= 0)
+        {
+            return L["Breached"].Value;
+        }
+
+        if (remaining.TotalHours >= 24)
+        {
+            return $"{Math.Floor(remaining.TotalHours / 24)}d {remaining.Hours}h";
+        }
+
+        return $"{Math.Floor(remaining.TotalHours)}h {remaining.Minutes}m";
+    }
+
+    private static string SlaClass(DateTime? deadlineUtc)
+    {
+        if (!deadlineUtc.HasValue)
+        {
+            return "sla-none";
+        }
+
+        var remaining = deadlineUtc.Value - DateTime.UtcNow;
+        if (remaining.TotalHours <= 0)
+        {
+            return "sla-critical";
+        }
+
+        if (remaining.TotalHours <= 4)
+        {
+            return "sla-critical";
+        }
+
+        if (remaining.TotalHours <= 12)
+        {
+            return "sla-warning";
+        }
+
+        return "sla-normal";
+    }
+
+    private static int TicketScore(SupportSphere.Application.DTOs.Tickets.TicketDto ticket, Guid currentUserId)
+    {
+        var score = ticket.Priority switch
+        {
+            TicketPriority.Critical => 100,
+            TicketPriority.High => 80,
+            TicketPriority.Medium => 55,
+            _ => 35
+        };
+
+        if (ticket.AssignedAgentId == currentUserId)
+        {
+            score += 12;
+        }
+
+        if (ticket.Status == TicketStatus.Pending)
+        {
+            score += 8;
+        }
+
+        if (ticket.SlaDeadlineUtc.HasValue)
+        {
+            var hoursLeft = (ticket.SlaDeadlineUtc.Value - DateTime.UtcNow).TotalHours;
+            if (hoursLeft <= 2)
+            {
+                score += 25;
+            }
+            else if (hoursLeft <= 8)
+            {
+                score += 15;
+            }
+        }
+
+        return score;
+    }
+
+    private static string DisplayHours(double hours)
+    {
+        if (hours <= 0)
+        {
+            return "0h";
+        }
+
+        if (hours >= 24)
+        {
+            return $"{Math.Round(hours / 24d, 1)}d";
+        }
+
+        return $"{Math.Round(hours, 1)}h";
+    }
+
+    private static string AvatarInitials(string displayName)
+    {
+        if (string.IsNullOrWhiteSpace(displayName))
+        {
+            return "AG";
+        }
+
+        var parts = displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 1)
+        {
+            return parts[0].Substring(0, 1).ToUpperInvariant();
+        }
+
+        return string.Concat(parts[0].Substring(0, 1), parts[1].Substring(0, 1)).ToUpperInvariant();
+    }
+}

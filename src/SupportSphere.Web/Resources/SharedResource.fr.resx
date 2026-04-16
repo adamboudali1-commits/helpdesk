@@ -1,0 +1,1990 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="{0} days" xml:space="preserve">
+    <value>{0} jours</value>
+  </data>
+  <data name="{0} tickets" xml:space="preserve">
+    <value>{0} tickets</value>
+  </data>
+  <data name="Account" xml:space="preserve">
+    <value>Compte</value>
+  </data>
+  <data name="Action" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="Action JSON" xml:space="preserve">
+    <value>JSON d'action</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Actif</value>
+  </data>
+  <data name="Add details, steps, expected behavior, and impact" xml:space="preserve">
+    <value>Ajoutez des détails, des étapes, le comportement attendu et l'impact</value>
+  </data>
+  <data name="Add Webhook" xml:space="preserve">
+    <value>Ajouter un webhook</value>
+  </data>
+  <data name="Agent" xml:space="preserve">
+    <value>Agent technique</value>
+  </data>
+  <data name="Agent Performance" xml:space="preserve">
+    <value>Performance des agents</value>
+  </data>
+  <data name="Agent Workspace" xml:space="preserve">
+    <value>Espace agent</value>
+  </data>
+  <data name="AI Summary" xml:space="preserve">
+    <value>Résumé IA</value>
+  </data>
+  <data name="Already have an account?" xml:space="preserve">
+    <value>Vous avez déjà un compte ?</value>
+  </data>
+  <data name="All" xml:space="preserve">
+    <value>Tous</value>
+  </data>
+  <data name="All categories" xml:space="preserve">
+    <value>Toutes les catégories</value>
+  </data>
+  <data name="API key created. Copy it now; it will not be shown again." xml:space="preserve">
+    <value>Clé API créée. Copiez-la maintenant ; elle ne sera plus affichée.</value>
+  </data>
+  <data name="API key revoked." xml:space="preserve">
+    <value>Clé API révoquée.</value>
+  </data>
+  <data name="API Keys" xml:space="preserve">
+    <value>Clés API</value>
+  </data>
+  <data name="Apply" xml:space="preserve">
+    <value>Appliquer</value>
+  </data>
+  <data name="Apply Bulk Status" xml:space="preserve">
+    <value>Appliquer le statut en masse</value>
+  </data>
+  <data name="Assign" xml:space="preserve">
+    <value>Attribuer</value>
+  </data>
+  <data name="Assign Agent" xml:space="preserve">
+    <value>Attribuer un agent</value>
+  </data>
+  <data name="Assigned" xml:space="preserve">
+    <value>Attribués</value>
+  </data>
+  <data name="Attachment" xml:space="preserve">
+    <value>Pièce jointe</value>
+  </data>
+  <data name="Attachments" xml:space="preserve">
+    <value>Pièces jointes</value>
+  </data>
+  <data name="Automation" xml:space="preserve">
+    <value>Automatisation</value>
+  </data>
+  <data name="Automation coverage" xml:space="preserve">
+    <value>Couverture de l'automatisation</value>
+  </data>
+  <data name="Automation rule saved." xml:space="preserve">
+    <value>Règle d'automatisation enregistrée.</value>
+  </data>
+  <data name="Automation Rules" xml:space="preserve">
+    <value>Règles d'automatisation</value>
+  </data>
+  <data name="Auto-triage incoming issues, suggest tags and replies, and enforce operational rules with no-reply SLA reminders." xml:space="preserve">
+    <value>Triez automatiquement les demandes entrantes, suggérez des tags et des réponses, et appliquez les règles opérationnelles avec des rappels SLA en cas d'absence de réponse.</value>
+  </data>
+  <data name="Avg first response" xml:space="preserve">
+    <value>Première réponse moy.</value>
+  </data>
+  <data name="Avg response" xml:space="preserve">
+    <value>Réponse moyenne</value>
+  </data>
+  <data name="Avg Response (min)" xml:space="preserve">
+    <value>Réponse moy. (min)</value>
+  </data>
+  <data name="Back to Contact Form" xml:space="preserve">
+    <value>Retour au formulaire de contact</value>
+  </data>
+  <data name="Browse Help Center" xml:space="preserve">
+    <value>Parcourir le centre d'aide</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Catégorie</value>
+  </data>
+  <data name="Confirm Password" xml:space="preserve">
+    <value>Confirmer le mot de passe</value>
+  </data>
+  <data name="Category Distribution" xml:space="preserve">
+    <value>Répartition par catégorie</value>
+  </data>
+  <data name="Change Summary" xml:space="preserve">
+    <value>Résumé des modifications</value>
+  </data>
+  <data name="Closed" xml:space="preserve">
+    <value>Fermés</value>
+  </data>
+  <data name="Comment added." xml:space="preserve">
+    <value>Commentaire ajouté.</value>
+  </data>
+  <data name="Comment cannot be empty." xml:space="preserve">
+    <value>Le commentaire ne peut pas être vide.</value>
+  </data>
+  <data name="Condition" xml:space="preserve">
+    <value>Condition</value>
+  </data>
+  <data name="Condition JSON" xml:space="preserve">
+    <value>JSON de condition</value>
+  </data>
+  <data name="Contact &amp; Chat" xml:space="preserve">
+    <value>Contact et chat</value>
+  </data>
+  <data name="Contact form to ticket conversion" xml:space="preserve">
+    <value>Conversion du formulaire de contact en ticket</value>
+  </data>
+  <data name="Contact Support" xml:space="preserve">
+    <value>Contacter le support</value>
+  </data>
+  <data name="Conversation" xml:space="preserve">
+    <value>Conversation</value>
+  </data>
+  <data name="Create / Update Rule" xml:space="preserve">
+    <value>Créer / modifier une règle</value>
+  </data>
+  <data name="Create a Support Ticket" xml:space="preserve">
+    <value>Créer un ticket d'assistance</value>
+  </data>
+  <data name="Create API Key" xml:space="preserve">
+    <value>Créer une clé API</value>
+  </data>
+  <data name="Create Ticket" xml:space="preserve">
+    <value>Créer un ticket</value>
+  </data>
+  <data name="Create your account" xml:space="preserve">
+    <value>Créez votre compte</value>
+  </data>
+  <data name="Created by {0}" xml:space="preserve">
+    <value>Créé par {0}</value>
+  </data>
+  <data name="Current Rules" xml:space="preserve">
+    <value>Règles actuelles</value>
+  </data>
+  <data name="Customer Self-Service" xml:space="preserve">
+    <value>Libre-service client</value>
+  </data>
+  <data name="Dashboard" xml:space="preserve">
+    <value>Tableau de bord</value>
+  </data>
+  <data name="Date range preset" xml:space="preserve">
+    <value>Période prédéfinie</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="Describe the chat issue details" xml:space="preserve">
+    <value>Décrivez les détails du problème de chat</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Disabled" xml:space="preserve">
+    <value>Désactivé</value>
+  </data>
+  <data name="Edit Article" xml:space="preserve">
+    <value>Modifier l'article</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>E-mail</value>
+  </data>
+  <data name="Email already in use." xml:space="preserve">
+    <value>L'adresse e-mail est déjà utilisée.</value>
+  </data>
+  <data name="Email confirmed." xml:space="preserve">
+    <value>E-mail confirmé.</value>
+  </data>
+  <data name="Email ingestion via automation rule hooks" xml:space="preserve">
+    <value>Ingestion des e-mails via les hooks de règles d'automatisation</value>
+  </data>
+  <data name="Email is not confirmed." xml:space="preserve">
+    <value>L'adresse e-mail n'est pas confirmée.</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Activé</value>
+  </data>
+  <data name="English" xml:space="preserve">
+    <value>Anglais</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Erreur</value>
+  </data>
+  <data name="Event" xml:space="preserve">
+    <value>Événement</value>
+  </data>
+  <data name="Example: Billing page unavailable" xml:space="preserve">
+    <value>Exemple : page de facturation indisponible</value>
+  </data>
+  <data name="Expires" xml:space="preserve">
+    <value>Expiration</value>
+  </data>
+  <data name="Expires (UTC)" xml:space="preserve">
+    <value>Expiration (UTC)</value>
+  </data>
+  <data name="Filter" xml:space="preserve">
+    <value>Filtrer</value>
+  </data>
+  <data name="French" xml:space="preserve">
+    <value>Français</value>
+  </data>
+  <data name="Generate Key" xml:space="preserve">
+    <value>Générer la clé</value>
+  </data>
+  <data name="Go to Dashboard" xml:space="preserve">
+    <value>Aller au tableau de bord</value>
+  </data>
+  <data name="Hello {0}!" xml:space="preserve">
+    <value>Bonjour {0} !</value>
+  </data>
+  <data name="Helpful" xml:space="preserve">
+    <value>Utile</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Accueil</value>
+  </data>
+  <data name="If the email exists, a reset token has been generated." xml:space="preserve">
+    <value>Si l'adresse e-mail existe, un jeton de réinitialisation a été généré.</value>
+  </data>
+  <data name="Internal note" xml:space="preserve">
+    <value>Note interne</value>
+  </data>
+  <data name="Internal note (agents only)" xml:space="preserve">
+    <value>Note interne (agents uniquement)</value>
+  </data>
+  <data name="Invalid API key." xml:space="preserve">
+    <value>Clé API invalide.</value>
+  </data>
+  <data name="Invalid credentials." xml:space="preserve">
+    <value>Identifiants invalides.</value>
+  </data>
+  <data name="Invalid request." xml:space="preserve">
+    <value>Requête invalide.</value>
+  </data>
+  <data name="Invalid user id." xml:space="preserve">
+    <value>Identifiant utilisateur invalide.</value>
+  </data>
+  <data name="JWT token or X-Api-Key header is required." xml:space="preserve">
+    <value>Un jeton JWT ou un en-tête X-Api-Key est requis.</value>
+  </data>
+  <data name="Knowledge Base" xml:space="preserve">
+    <value>Base de connaissances</value>
+  </data>
+  <data name="Knowledge base with markdown authoring, article ratings, version history, and searchable documentation analytics." xml:space="preserve">
+    <value>Base de connaissances avec rédaction Markdown, évaluations d'articles, historique des versions et analyses de documentation consultable.</value>
+  </data>
+  <data name="KPIs" xml:space="preserve">
+    <value>Indicateurs clés</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Langue</value>
+  </data>
+  <data name="Last Delivery" xml:space="preserve">
+    <value>Dernière livraison</value>
+  </data>
+  <data name="Last Used" xml:space="preserve">
+    <value>Dernière utilisation</value>
+  </data>
+  <data name="Live chat converted to ticket {0}." xml:space="preserve">
+    <value>Le chat en direct a été converti en ticket {0}.</value>
+  </data>
+  <data name="Live Chat Simulation" xml:space="preserve">
+    <value>Simulation de chat en direct</value>
+  </data>
+  <data name="Live chat simulation to ticket conversion" xml:space="preserve">
+    <value>Conversion du chat en direct en ticket</value>
+  </data>
+  <data name="login, timeout, billing" xml:space="preserve">
+    <value>connexion, délai, facturation</value>
+  </data>
+  <data name="Login" xml:space="preserve">
+    <value>Connexion</value>
+  </data>
+  <data name="Logout" xml:space="preserve">
+    <value>Déconnexion</value>
+  </data>
+  <data name="Macros" xml:space="preserve">
+    <value>Macros</value>
+  </data>
+  <data name="Manage" xml:space="preserve">
+    <value>Gérer</value>
+  </data>
+  <data name="Markdown Content" xml:space="preserve">
+    <value>Contenu Markdown</value>
+  </data>
+  <data name="Message" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="Modern SaaS helpdesk operations center" xml:space="preserve">
+    <value>Centre d'opérations moderne du service d'assistance SaaS</value>
+  </data>
+  <data name="Multichannel Intake" xml:space="preserve">
+    <value>Collecte multicanale</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="Name, event name and target URL are required." xml:space="preserve">
+    <value>Le nom, l'événement et l'URL cible sont requis.</value>
+  </data>
+  <data name="Need an account?" xml:space="preserve">
+    <value>Besoin d'un compte ?</value>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>Nouveau</value>
+  </data>
+  <data name="New API Key:" xml:space="preserve">
+    <value>Nouvelle clé API :</value>
+  </data>
+  <data name="New Article" xml:space="preserve">
+    <value>Nouvel article</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Suivant</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Non</value>
+  </data>
+  <data name="No attachments uploaded." xml:space="preserve">
+    <value>Aucune pièce jointe téléversée.</value>
+  </data>
+  <data name="No comments yet" xml:space="preserve">
+    <value>Aucun commentaire pour le moment</value>
+  </data>
+  <data name="Not Helpful" xml:space="preserve">
+    <value>Pas utile</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Brouillons</value>
+  </data>
+  <data name="Open Article" xml:space="preserve">
+    <value>Ouvrir l'article</value>
+  </data>
+  <data name="Open Workspace" xml:space="preserve">
+    <value>Ouvrir l'espace de travail</value>
+  </data>
+  <data name="Page {0} of {1}" xml:space="preserve">
+    <value>Page {0} sur {1}</value>
+  </data>
+  <data name="Password reset successful." xml:space="preserve">
+    <value>Réinitialisation du mot de passe réussie.</value>
+  </data>
+  <data name="Password reset token generated." xml:space="preserve">
+    <value>Jeton de réinitialisation du mot de passe généré.</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Mot de passe</value>
+  </data>
+  <data name="password, account, onboarding" xml:space="preserve">
+    <value>mot de passe, compte, intégration</value>
+  </data>
+  <data name="Pending" xml:space="preserve">
+    <value>Nouveau</value>
+  </data>
+  <data name="Post Comment" xml:space="preserve">
+    <value>Publier le commentaire</value>
+  </data>
+  <data name="Preferences" xml:space="preserve">
+    <value>Préférences</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Précédent</value>
+  </data>
+  <data name="Priority" xml:space="preserve">
+    <value>Priorité</value>
+  </data>
+  <data name="Priority Order" xml:space="preserve">
+    <value>Ordre de priorité</value>
+  </data>
+  <data name="Production-ready Helpdesk SaaS" xml:space="preserve">
+    <value>Helpdesk SaaS prêt pour la production</value>
+  </data>
+  <data name="Published" xml:space="preserve">
+    <value>Publié</value>
+  </data>
+  <data name="Quick Replies" xml:space="preserve">
+    <value>Réponses rapides</value>
+  </data>
+  <data name="Rating submitted." xml:space="preserve">
+    <value>Évaluation enregistrée.</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Actualiser</value>
+  </data>
+  <data name="Register" xml:space="preserve">
+    <value>Inscription</value>
+  </data>
+  <data name="Register as a customer to submit and track support tickets." xml:space="preserve">
+    <value>Inscrivez-vous en tant que client pour soumettre et suivre vos tickets d'assistance.</value>
+  </data>
+  <data name="Remember me" xml:space="preserve">
+    <value>Se souvenir de moi</value>
+  </data>
+  <data name="Reports" xml:space="preserve">
+    <value>Rapports</value>
+  </data>
+  <data name="Request ID:" xml:space="preserve">
+    <value>ID de requête :</value>
+  </data>
+  <data name="Resolution %" xml:space="preserve">
+    <value>Résolution %</value>
+  </data>
+  <data name="Resolution Rate" xml:space="preserve">
+    <value>Taux de résolution</value>
+  </data>
+  <data name="Resolved" xml:space="preserve">
+    <value>Résolus</value>
+  </data>
+  <data name="REST API endpoints for external systems" xml:space="preserve">
+    <value>Points d'accès API REST pour les systèmes externes</value>
+  </data>
+  <data name="Revoke" xml:space="preserve">
+    <value>Révoquer</value>
+  </data>
+  <data name="Revoked" xml:space="preserve">
+    <value>Révoquée</value>
+  </data>
+  <data name="Roles" xml:space="preserve">
+    <value>Rôles</value>
+  </data>
+  <data name="Rule &amp; AI Copilot" xml:space="preserve">
+    <value>Règles et copilote IA</value>
+  </data>
+  <data name="Rule name is required." xml:space="preserve">
+    <value>Le nom de la règle est requis.</value>
+  </data>
+  <data name="Run a modern multi-channel support organization with SLA controls, role-based workspaces, analytics dashboards, API-first integration, and in-app automation workflows." xml:space="preserve">
+    <value>Gérez une organisation de support multicanale moderne avec contrôle des SLA, espaces de travail par rôle, tableaux de bord analytiques, intégrations orientées API et flux d'automatisation intégrés.</value>
+  </data>
+  <data name="Runs" xml:space="preserve">
+    <value>Exécutions</value>
+  </data>
+  <data name="Save Article" xml:space="preserve">
+    <value>Enregistrer l'article</value>
+  </data>
+  <data name="Save Rule" xml:space="preserve">
+    <value>Enregistrer la règle</value>
+  </data>
+  <data name="Scopes" xml:space="preserve">
+    <value>Portées</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Rechercher</value>
+  </data>
+  <data name="Search articles, guides, troubleshooting notes" xml:space="preserve">
+    <value>Rechercher des articles, guides et notes de dépannage</value>
+  </data>
+  <data name="Secret" xml:space="preserve">
+    <value>Secret</value>
+  </data>
+  <data name="Send and Create Ticket" xml:space="preserve">
+    <value>Envoyer et créer le ticket</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Paramètres</value>
+  </data>
+  <data name="Short issue summary" xml:space="preserve">
+    <value>Court résumé du problème</value>
+  </data>
+  <data name="SLA" xml:space="preserve">
+    <value>SLA</value>
+  </data>
+  <data name="SLA Breaches" xml:space="preserve">
+    <value>Violations SLA</value>
+  </data>
+  <data name="SLA compliance" xml:space="preserve">
+    <value>Conformité SLA</value>
+  </data>
+  <data name="Slug" xml:space="preserve">
+    <value>Slug</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Statut</value>
+  </data>
+  <data name="Subject" xml:space="preserve">
+    <value>Sujet</value>
+  </data>
+  <data name="Submit Ticket" xml:space="preserve">
+    <value>Envoyer le ticket</value>
+  </data>
+  <data name="Suggested Responses" xml:space="preserve">
+    <value>Réponses suggérées</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>Résumé</value>
+  </data>
+  <data name="SupportSphere could not complete the request. Try refreshing or return to the dashboard." xml:space="preserve">
+    <value>SupportSphere n'a pas pu traiter la requête. Essayez d'actualiser la page ou revenez au tableau de bord.</value>
+  </data>
+  <data name="SupportSphere unifies ticketing, automation, AI assist, and knowledge ops." xml:space="preserve">
+    <value>SupportSphere réunit la gestion des tickets, l'automatisation, l'assistance IA et les opérations de connaissance.</value>
+  </data>
+  <data name="Tags" xml:space="preserve">
+    <value>Tags</value>
+  </data>
+  <data name="Target URL" xml:space="preserve">
+    <value>URL cible</value>
+  </data>
+  <data name="The {0} field is required." xml:space="preserve">
+    <value>Le champ {0} est obligatoire.</value>
+  </data>
+  <data name="The {0} field is not a valid email address." xml:space="preserve">
+    <value>Le champ {0} n'est pas une adresse e-mail valide.</value>
+  </data>
+  <data name="The {0} must be at least {2} and at max {1} characters long." xml:space="preserve">
+    <value>Le champ {0} doit contenir au moins {2} caractères et au maximum {1} caractères.</value>
+  </data>
+  <data name="The field {0} must be a string or array type with a maximum length of '{1}'." xml:space="preserve">
+    <value>Le champ {0} doit être une chaîne ou un tableau avec une longueur maximale de '{1}'.</value>
+  </data>
+  <data name="The password and confirmation password do not match." xml:space="preserve">
+    <value>Le mot de passe et sa confirmation ne correspondent pas.</value>
+  </data>
+  <data name="Theme" xml:space="preserve">
+    <value>Thème</value>
+  </data>
+  <data name="Theme and language preferences are saved for this browser." xml:space="preserve">
+    <value>Les préférences de thème et de langue sont enregistrées pour ce navigateur.</value>
+  </data>
+  <data name="This simulated live chat captures a conversation and converts it to a support ticket." xml:space="preserve">
+    <value>Cette simulation de chat en direct capture une conversation et la convertit en ticket d'assistance.</value>
+  </data>
+  <data name="Use your SupportSphere account to access tickets, dashboards, and automations." xml:space="preserve">
+    <value>Utilisez votre compte SupportSphere pour accéder aux tickets, tableaux de bord et automatisations.</value>
+  </data>
+  <data name="Ticket" xml:space="preserve">
+    <value>Ticket</value>
+  </data>
+  <data name="Ticket {0}" xml:space="preserve">
+    <value>Ticket {0}</value>
+  </data>
+  <data name="Ticket {0} submitted successfully." xml:space="preserve">
+    <value>Le ticket {0} a été envoyé avec succès.</value>
+  </data>
+  <data name="Ticket {0}: {1}. Status: {2}. Priority: {3}. Comments: {4}. Last update: {5}." xml:space="preserve">
+    <value>Ticket {0} : {1}. Statut : {2}. Priorité : {3}. Commentaires : {4}. Dernière mise à jour : {5}.</value>
+  </data>
+  <data name="Ticket {0} update" xml:space="preserve">
+    <value>Mise à jour du ticket {0}</value>
+  </data>
+  <data name="Ticket Command Center" xml:space="preserve">
+    <value>Centre de pilotage des tickets</value>
+  </data>
+  <data name="Ticket created successfully." xml:space="preserve">
+    <value>Ticket créé avec succès.</value>
+  </data>
+  <data name="Ticket History" xml:space="preserve">
+    <value>Historique du ticket</value>
+  </data>
+  <data name="Ticket not found." xml:space="preserve">
+    <value>Ticket introuvable.</value>
+  </data>
+  <data name="Ticket number, title, description" xml:space="preserve">
+    <value>Numéro du ticket, titre, description</value>
+  </data>
+  <data name="Ticket status changed to {0}." xml:space="preserve">
+    <value>Le statut du ticket a été modifié en {0}.</value>
+  </data>
+  <data name="Ticket Volume Trend" xml:space="preserve">
+    <value>Tendance du volume de tickets</value>
+  </data>
+  <data name="Tickets" xml:space="preserve">
+    <value>Tickets</value>
+  </data>
+  <data name="Tickets Per Day" xml:space="preserve">
+    <value>Tickets par jour</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Titre</value>
+  </data>
+  <data name="Toggle Theme" xml:space="preserve">
+    <value>Changer le thème</value>
+  </data>
+  <data name="Track priority, status, ownership, timeline history, attachments, and collaboration in one streamlined interface." xml:space="preserve">
+    <value>Suivez la priorité, le statut, le responsable, l'historique, les pièces jointes et la collaboration dans une interface unifiée.</value>
+  </data>
+  <data name="Trigger" xml:space="preserve">
+    <value>Déclencheur</value>
+  </data>
+  <data name="Unread Notifications" xml:space="preserve">
+    <value>Notifications non lues</value>
+  </data>
+  <data name="Update Status" xml:space="preserve">
+    <value>Mettre à jour le statut</value>
+  </data>
+  <data name="Updated" xml:space="preserve">
+    <value>Mis à jour</value>
+  </data>
+  <data name="Upload" xml:space="preserve">
+    <value>Téléverser</value>
+  </data>
+  <data name="Use Live Chat Simulation" xml:space="preserve">
+    <value>Utiliser la simulation de chat en direct</value>
+  </data>
+  <data name="User Management" xml:space="preserve">
+    <value>Gestion des utilisateurs</value>
+  </data>
+  <data name="User not found." xml:space="preserve">
+    <value>Utilisateur introuvable.</value>
+  </data>
+  <data name="User registered. Confirm email before login." xml:space="preserve">
+    <value>Utilisateur enregistré. Confirmez l'adresse e-mail avant de vous connecter.</value>
+  </data>
+  <data name="Users" xml:space="preserve">
+    <value>Utilisateurs</value>
+  </data>
+  <data name="Views" xml:space="preserve">
+    <value>Vues</value>
+  </data>
+  <data name="We hit an unexpected error" xml:space="preserve">
+    <value>Une erreur inattendue s'est produite</value>
+  </data>
+  <data name="Webhook deleted." xml:space="preserve">
+    <value>Webhook supprimé.</value>
+  </data>
+  <data name="Webhook subscription created." xml:space="preserve">
+    <value>Abonnement webhook créé.</value>
+  </data>
+  <data name="Webhook Subscriptions" xml:space="preserve">
+    <value>Abonnements webhook</value>
+  </data>
+  <data name="Write a reply" xml:space="preserve">
+    <value>Rédigez une réponse</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Oui</value>
+  </data>
+
+  <data name="Enum.RuleTriggerType.OnTicketCreated" xml:space="preserve">
+    <value>À la création du ticket</value>
+  </data>
+  <data name="Enum.RuleTriggerType.OnTicketUpdated" xml:space="preserve">
+    <value>À la mise à jour du ticket</value>
+  </data>
+  <data name="Enum.RuleTriggerType.Scheduled" xml:space="preserve">
+    <value>Planifié</value>
+  </data>
+  <data name="Enum.TicketPriority.Low" xml:space="preserve">
+    <value>Basse</value>
+  </data>
+  <data name="Enum.TicketPriority.Medium" xml:space="preserve">
+    <value>Moyenne</value>
+  </data>
+  <data name="Enum.TicketPriority.High" xml:space="preserve">
+    <value>Haute</value>
+  </data>
+  <data name="Enum.TicketPriority.Critical" xml:space="preserve">
+    <value>Critique</value>
+  </data>
+  <data name="Enum.TicketSource.ContactForm" xml:space="preserve">
+    <value>Formulaire de contact</value>
+  </data>
+  <data name="Enum.TicketSource.Email" xml:space="preserve">
+    <value>E-mail</value>
+  </data>
+  <data name="Enum.TicketSource.LiveChat" xml:space="preserve">
+    <value>Chat en direct</value>
+  </data>
+  <data name="Enum.TicketSource.Api" xml:space="preserve">
+    <value>API</value>
+  </data>
+  <data name="Enum.TicketStatus.Open" xml:space="preserve">
+    <value>Brouillon</value>
+  </data>
+  <data name="Enum.TicketStatus.Pending" xml:space="preserve">
+    <value>Nouveau</value>
+  </data>
+  <data name="Enum.TicketStatus.Resolved" xml:space="preserve">
+    <value>Résolu</value>
+  </data>
+  <data name="Enum.TicketStatus.Closed" xml:space="preserve">
+    <value>Fermé</value>
+  </data>
+
+  <data name="Category.Account" xml:space="preserve">
+    <value>Compte</value>
+  </data>
+  <data name="Category.Billing" xml:space="preserve">
+    <value>Facturation</value>
+  </data>
+  <data name="Category.Technical" xml:space="preserve">
+    <value>Technique</value>
+  </data>
+
+  <data name="Generic.System" xml:space="preserve">
+    <value>Système</value>
+  </data>
+  <data name="Generic.Ticket created by customer via contact form" xml:space="preserve">
+    <value>Ticket créé par le client via le formulaire de contact</value>
+  </data>
+  <data name="Generic.Unassigned" xml:space="preserve">
+    <value>Non attribué</value>
+  </data>
+
+  <data name="History.Assigned" xml:space="preserve">
+    <value>Attribution</value>
+  </data>
+  <data name="History.AttachmentAdded" xml:space="preserve">
+    <value>Pièce jointe ajoutée</value>
+  </data>
+  <data name="History.AutoAssigned" xml:space="preserve">
+    <value>Attribution automatique</value>
+  </data>
+  <data name="History.CommentAdded" xml:space="preserve">
+    <value>Commentaire ajouté</value>
+  </data>
+  <data name="History.Created" xml:space="preserve">
+    <value>Création</value>
+  </data>
+  <data name="History.InternalNoteAdded" xml:space="preserve">
+    <value>Note interne ajoutée</value>
+  </data>
+  <data name="History.StatusChanged" xml:space="preserve">
+    <value>Changement de statut</value>
+  </data>
+
+  <data name="Notification.A new comment has been added to your ticket." xml:space="preserve">
+    <value>Un nouveau commentaire a été ajouté à votre ticket.</value>
+  </data>
+  <data name="Notification.Reminder: ticket has not received a response and needs attention." xml:space="preserve">
+    <value>Rappel : le ticket n'a reçu aucune réponse et nécessite une attention.</value>
+  </data>
+  <data name="Notification.Ticket assignment updated." xml:space="preserve">
+    <value>L'attribution du ticket a été mise à jour.</value>
+  </data>
+  <data name="Notification.Ticket created and submitted." xml:space="preserve">
+    <value>Le ticket a été créé et envoyé.</value>
+  </data>
+
+  <data name="Role.Admin" xml:space="preserve">
+    <value>Agent helpdesk</value>
+  </data>
+  <data name="Role.Agent" xml:space="preserve">
+    <value>Agent technique</value>
+  </data>
+  <data name="Role.Customer" xml:space="preserve">
+    <value>Utilisateur</value>
+  </data>
+
+  <data name="Seed.After resetting my password, login still fails with invalid credentials." xml:space="preserve">
+    <value>Après avoir réinitialisé mon mot de passe, la connexion échoue toujours avec des identifiants invalides.</value>
+  </data>
+  <data name="Seed.Cannot login after password reset" xml:space="preserve">
+    <value>Impossible de se connecter après la réinitialisation du mot de passe</value>
+  </data>
+  <data name="Seed.Close as Solved" xml:space="preserve">
+    <value>Clore comme résolu</value>
+  </data>
+  <data name="Seed.How to reset your password" xml:space="preserve">
+    <value>Comment réinitialiser votre mot de passe</value>
+  </data>
+  <data name="Seed.I still cannot sign in even after changing the password." xml:space="preserve">
+    <value>Je ne peux toujours pas me connecter même après avoir changé le mot de passe.</value>
+  </data>
+  <data name="Seed.Please use the password reset link on the sign-in page. If the issue persists, reply with a screenshot and timestamp." xml:space="preserve">
+    <value>Veuillez utiliser le lien de réinitialisation du mot de passe sur la page de connexion. Si le problème persiste, répondez avec une capture d'écran et l'horodatage.</value>
+  </data>
+  <data name="Seed.Step-by-step account password reset instructions." xml:space="preserve">
+    <value>Instructions pas à pas pour réinitialiser le mot de passe du compte.</value>
+  </data>
+  <data name="Seed.Thanks for contacting SupportSphere. We have received your ticket and assigned it to an agent." xml:space="preserve">
+    <value>Merci d'avoir contacté SupportSphere. Nous avons bien reçu votre ticket et l'avons attribué à un agent.</value>
+  </data>
+  <data name="Seed.We are reviewing auth logs and will update shortly." xml:space="preserve">
+    <value>Nous examinons les journaux d'authentification et vous tiendrons informé sous peu.</value>
+  </data>
+  <data name="SeedMarkdown.how-to-reset-password" xml:space="preserve">
+    <value><![CDATA[# Réinitialiser votre mot de passe
+
+1. Ouvrez la page de connexion.
+2. Sélectionnez **Mot de passe oublié**.
+3. Consultez votre e-mail et suivez le lien sécurisé.]]></value>
+  </data>
+
+  <data name="Tag.authentication" xml:space="preserve">
+    <value>authentification</value>
+  </data>
+  <data name="Tag.billing" xml:space="preserve">
+    <value>facturation</value>
+  </data>
+  <data name="Tag.investigation" xml:space="preserve">
+    <value>investigation</value>
+  </data>
+  <data name="Tag.login" xml:space="preserve">
+    <value>connexion</value>
+  </data>
+  <data name="Tag.refund" xml:space="preserve">
+    <value>remboursement</value>
+  </data>
+  <data name="Tag.sla" xml:space="preserve">
+    <value>SLA</value>
+  </data>
+  <data name="Tag.technical" xml:space="preserve">
+    <value>technique</value>
+  </data>
+  <data name="Tag.urgent" xml:space="preserve">
+    <value>urgent</value>
+  </data>
+
+  <data name="All recent tickets" xml:space="preserve">
+    <value>Tous les tickets recents</value>
+  </data>
+  <data name="Archive" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="Change Status" xml:space="preserve">
+    <value>Changer le statut</value>
+  </data>
+  <data name="Last message" xml:space="preserve">
+    <value>Dernier message</value>
+  </data>
+  <data name="Move Ticket" xml:space="preserve">
+    <value>Deplacer le ticket</value>
+  </data>
+  <data name="Move to Inbox" xml:space="preserve">
+    <value>Deplacer vers la boite de reception</value>
+  </data>
+  <data name="My open tickets" xml:space="preserve">
+    <value>Mes tickets brouillons</value>
+  </data>
+  <data name="My tickets (7 days)" xml:space="preserve">
+    <value>Mes tickets (7 jours)</value>
+  </data>
+  <data name="New Ticket" xml:space="preserve">
+    <value>Nouveau ticket</value>
+  </data>
+  <data name="On hold" xml:space="preserve">
+    <value>Ouvert</value>
+  </data>
+  <data name="Open ticket" xml:space="preserve">
+    <value>Ouvrir le ticket</value>
+  </data>
+  <data name="Queues" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="Requester" xml:space="preserve">
+    <value>Demandeur</value>
+  </data>
+  <data name="Search by requester, ticket number or subject" xml:space="preserve">
+    <value>Rechercher par sujet, numéro de ticket</value>
+  </data>
+  <data name="Set Priority" xml:space="preserve">
+    <value>Definir la priorite</value>
+  </data>
+  <data name="Solved" xml:space="preserve">
+    <value>Resolu</value>
+  </data>
+  <data name="Spam" xml:space="preserve">
+    <value>Indesirable</value>
+  </data>
+  <data name="Statuses" xml:space="preserve">
+    <value>Statuts</value>
+  </data>
+  <data name="Tag" xml:space="preserve">
+    <value>Tag</value>
+  </data>
+  <data name="Ticket views" xml:space="preserve">
+    <value>Vues des tickets</value>
+  </data>
+  <data name="Tickets to handle" xml:space="preserve">
+    <value>Tickets a traiter</value>
+  </data>
+  <data name="Trash" xml:space="preserve">
+    <value>Corbeille</value>
+  </data>
+  <data name="Unassigned" xml:space="preserve">
+    <value>Non attribue</value>
+  </data>
+  <data name="Undelivered" xml:space="preserve">
+    <value>Non distribue</value>
+  </data>
+  <data name="Urgent" xml:space="preserve">
+    <value>Urgent</value>
+  </data>
+  <data name="Active Tickets" xml:space="preserve">
+    <value>Tickets actifs</value>
+  </data>
+  <data name="Agent Availability" xml:space="preserve">
+    <value>Disponibilite de l'agent</value>
+  </data>
+  <data name="AI Copilot" xml:space="preserve">
+    <value>Copilote IA</value>
+  </data>
+  <data name="All Queue" xml:space="preserve">
+    <value>Toute la file</value>
+  </data>
+  <data name="Assign Instantly" xml:space="preserve">
+    <value>Assigner instantanement</value>
+  </data>
+  <data name="Assigned Agent" xml:space="preserve">
+    <value>Agent assigne</value>
+  </data>
+  <data name="Assigned To Me" xml:space="preserve">
+    <value>Assignes a moi</value>
+  </data>
+  <data name="Average Response Time" xml:space="preserve">
+    <value>Temps moyen de reponse</value>
+  </data>
+  <data name="Away" xml:space="preserve">
+    <value>Absent</value>
+  </data>
+  <data name="Breached" xml:space="preserve">
+    <value>Depasse</value>
+  </data>
+  <data name="Busy" xml:space="preserve">
+    <value>Occupe</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Clore</value>
+  </data>
+  <data name="Context Insights" xml:space="preserve">
+    <value>Insights de contexte</value>
+  </data>
+  <data name="Critical" xml:space="preserve">
+    <value>Critique</value>
+  </data>
+  <data name="Critical SLA risk" xml:space="preserve">
+    <value>Risque SLA critique</value>
+  </data>
+  <data name="Current SLA countdown" xml:space="preserve">
+    <value>Compte a rebours SLA actuel</value>
+  </data>
+  <data name="Customer" xml:space="preserve">
+    <value>Utilisateur</value>
+  </data>
+  <data name="Customer follow-up needed" xml:space="preserve">
+    <value>Suivi client necessaire</value>
+  </data>
+  <data name="Direct ownership" xml:space="preserve">
+    <value>Propriete directe</value>
+  </data>
+  <data name="Excellent" xml:space="preserve">
+    <value>Excellent</value>
+  </data>
+  <data name="Focus Mode" xml:space="preserve">
+    <value>Mode concentration</value>
+  </data>
+  <data name="High risk or stale" xml:space="preserve">
+    <value>Risque eleve ou inactif</value>
+  </data>
+  <data name="Last context" xml:space="preserve">
+    <value>Dernier contexte</value>
+  </data>
+  <data name="Live" xml:space="preserve">
+    <value>En direct</value>
+  </data>
+  <data name="Needs Attention" xml:space="preserve">
+    <value>Attention requise</value>
+  </data>
+  <data name="No active alerts right now." xml:space="preserve">
+    <value>Aucune alerte active pour le moment.</value>
+  </data>
+  <data name="No SLA" xml:space="preserve">
+    <value>Aucun SLA</value>
+  </data>
+  <data name="No tickets match this view." xml:space="preserve">
+    <value>Aucun ticket ne correspond a cette vue.</value>
+  </data>
+  <data name="Not selected" xml:space="preserve">
+    <value>Non selectionne</value>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="Online" xml:space="preserve">
+    <value>En ligne</value>
+  </data>
+  <data name="Open Reply" xml:space="preserve">
+    <value>Ouvrir la reponse</value>
+  </data>
+  <data name="Pending external reply" xml:space="preserve">
+    <value>En attente d'une reponse externe</value>
+  </data>
+  <data name="Performance Indicator" xml:space="preserve">
+    <value>Indicateur de performance</value>
+  </data>
+  <data name="Prioritized by urgency, ownership, and SLA pressure." xml:space="preserve">
+    <value>Priorise selon l'urgence, la responsabilite et la pression SLA.</value>
+  </data>
+  <data name="Quick Reply Templates" xml:space="preserve">
+    <value>Modeles de reponse rapide</value>
+  </data>
+  <data name="Reply" xml:space="preserve">
+    <value>Repondre</value>
+  </data>
+  <data name="Search tickets, customers, or message content" xml:space="preserve">
+    <value>Rechercher des tickets, clients ou contenus de message</value>
+  </data>
+  <data name="Select a ticket" xml:space="preserve">
+    <value>Selectionnez un ticket</value>
+  </data>
+  <data name="Select any ticket in the queue to load an instant summary, risk signal, and suggested next step." xml:space="preserve">
+    <value>Selectionnez un ticket dans la file pour afficher un resume instantane, un signal de risque et la prochaine action suggeree.</value>
+  </data>
+  <data name="SLA about to expire" xml:space="preserve">
+    <value>SLA bientot expire</value>
+  </data>
+  <data name="SLA Alerts" xml:space="preserve">
+    <value>Alertes SLA</value>
+  </data>
+  <data name="SLA breach risk is high. Escalate or respond immediately." xml:space="preserve">
+    <value>Le risque de depassement du SLA est eleve. Escaladez ou repondez immediatement.</value>
+  </data>
+  <data name="SLA risk details will appear after selecting a ticket." xml:space="preserve">
+    <value>Les details du risque SLA apparaitront apres la selection d'un ticket.</value>
+  </data>
+  <data name="Smart Ticket Queue" xml:space="preserve">
+    <value>File de tickets intelligente</value>
+  </data>
+  <data name="Stabilizing" xml:space="preserve">
+    <value>Stabilisation</value>
+  </data>
+  <data name="Strong" xml:space="preserve">
+    <value>Solide</value>
+  </data>
+  <data name="Suggested Replies" xml:space="preserve">
+    <value>Reponses suggerees</value>
+  </data>
+  <data name="Take Next Ticket" xml:space="preserve">
+    <value>Prendre le ticket suivant</value>
+  </data>
+  <data name="This ticket has risk signals. Prioritize next action in this cycle." xml:space="preserve">
+    <value>Ce ticket presente des signaux de risque. Priorisez la prochaine action dans ce cycle.</value>
+  </data>
+  <data name="Ticket is stable and ready for next action." xml:space="preserve">
+    <value>Le ticket est stable et pret pour la prochaine action.</value>
+  </data>
+  <data name="Ticket Priority" xml:space="preserve">
+    <value>Priorite du ticket</value>
+  </data>
+  <data name="Ticket requires elevated attention." xml:space="preserve">
+    <value>Le ticket necessite une attention renforcee.</value>
+  </data>
+  <data name="Ticket Status" xml:space="preserve">
+    <value>Statut du ticket</value>
+  </data>
+  <data name="Tickets Resolved Today" xml:space="preserve">
+    <value>Tickets resolus aujourd'hui</value>
+  </data>
+  <data name="Try a different priority filter or clear your search query." xml:space="preserve">
+    <value>Essayez un autre filtre de priorite ou effacez votre recherche.</value>
+  </data>
+  <data name="Urgent intervention required." xml:space="preserve">
+    <value>Intervention urgente requise.</value>
+  </data>
+  <data name="visible" xml:space="preserve">
+    <value>visibles</value>
+  </data>
+  <data name="Waiting For Customer" xml:space="preserve">
+    <value>En attente du client</value>
+  </data>
+  <data name="{0} rule(s) have executed in the last 7 days. Keep high-impact rules enabled and archive legacy workflows." xml:space="preserve">
+    <value>{0} règle(s) ont été exécutées au cours des 7 derniers jours. Gardez les règles à fort impact activées et archivez les workflows obsolètes.</value>
+  </data>
+  <data name="Actions {0}" xml:space="preserve">
+    <value>Actions {0}</value>
+  </data>
+  <data name="Active rate" xml:space="preserve">
+    <value>Taux actif</value>
+  </data>
+  <data name="Active rule ratio" xml:space="preserve">
+    <value>Ratio des règles actives</value>
+  </data>
+  <data name="Active rules" xml:space="preserve">
+    <value>Règles actives</value>
+  </data>
+  <data name="Add a tag based on the given text" xml:space="preserve">
+    <value>Ajouter un tag selon le texte fourni</value>
+  </data>
+  <data name="Add tag" xml:space="preserve">
+    <value>Ajouter un tag</value>
+  </data>
+  <data name="Add tag: {0}" xml:space="preserve">
+    <value>Ajouter le tag : {0}</value>
+  </data>
+  <data name="Any" xml:space="preserve">
+    <value>Tous</value>
+  </data>
+  <data name="Assign agent from role {0}" xml:space="preserve">
+    <value>Assigner un agent du rôle {0}</value>
+  </data>
+  <data name="Assign agent role" xml:space="preserve">
+    <value>Assigner un rôle d'agent</value>
+  </data>
+  <data name="Automation health" xml:space="preserve">
+    <value>Santé de l'automatisation</value>
+  </data>
+  <data name="Build trigger-based workflows for tickets in a clean, predictable way." xml:space="preserve">
+    <value>Créez des workflows basés sur des déclencheurs pour les tickets, de manière claire et prévisible.</value>
+  </data>
+  <data name="Change status to {0}" xml:space="preserve">
+    <value>Changer le statut en {0}</value>
+  </data>
+  <data name="Checks" xml:space="preserve">
+    <value>Vérifications</value>
+  </data>
+  <data name="Create rule" xml:space="preserve">
+    <value>Créer une règle</value>
+  </data>
+  <data name="Created rules" xml:space="preserve">
+    <value>Règles créées</value>
+  </data>
+  <data name="Delay action (hours)" xml:space="preserve">
+    <value>Retarder l'action (heures)</value>
+  </data>
+  <data name="Delay workflows" xml:space="preserve">
+    <value>Workflows avec délai</value>
+  </data>
+  <data name="Delete this rule?" xml:space="preserve">
+    <value>Supprimer cette règle ?</value>
+  </data>
+  <data name="Drag to reorder" xml:space="preserve">
+    <value>Glisser pour réordonner</value>
+  </data>
+  <data name="Duplicate" xml:space="preserve">
+    <value>Dupliquer</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Modifier</value>
+  </data>
+  <data name="Enable or disable rule" xml:space="preserve">
+    <value>Activer ou désactiver la règle</value>
+  </data>
+  <data name="Fail" xml:space="preserve">
+    <value>Échec</value>
+  </data>
+  <data name="Feedback" xml:space="preserve">
+    <value>Retour</value>
+  </data>
+  <data name="Feedback request" xml:space="preserve">
+    <value>Demande de retour</value>
+  </data>
+  <data name="follow-up" xml:space="preserve">
+    <value>suivi</value>
+  </data>
+  <data name="Hours without reply" xml:space="preserve">
+    <value>Heures sans réponse</value>
+  </data>
+  <data name="Hours without reply > {0}" xml:space="preserve">
+    <value>Heures sans réponse > {0}</value>
+  </data>
+  <data name="Hours without reply greater than" xml:space="preserve">
+    <value>Heures sans réponse supérieures à</value>
+  </data>
+  <data name="IF" xml:space="preserve">
+    <value>SI</value>
+  </data>
+  <data name="If ticket status changes to Solved, send feedback request after 1 hour." xml:space="preserve">
+    <value>Si le statut du ticket passe à Résolu, envoyer une demande de retour après 1 heure.</value>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>Inactif</value>
+  </data>
+  <data name="Inactive rules" xml:space="preserve">
+    <value>Règles inactives</value>
+  </data>
+  <data name="Last run: {0}" xml:space="preserve">
+    <value>Dernière exécution : {0}</value>
+  </data>
+  <data name="Matched" xml:space="preserve">
+    <value>Correspond</value>
+  </data>
+  <data name="Never" xml:space="preserve">
+    <value>Jamais</value>
+  </data>
+  <data name="New ticket confirmation" xml:space="preserve">
+    <value>Confirmation de nouveau ticket</value>
+  </data>
+  <data name="No actions configured." xml:space="preserve">
+    <value>Aucune action configurée.</value>
+  </data>
+  <data name="No assignment" xml:space="preserve">
+    <value>Aucune affectation</value>
+  </data>
+  <data name="No change" xml:space="preserve">
+    <value>Aucun changement</value>
+  </data>
+  <data name="No conditions configured. Rule will always match." xml:space="preserve">
+    <value>Aucune condition configurée. La règle correspondra toujours.</value>
+  </data>
+  <data name="No description provided." xml:space="preserve">
+    <value>Aucune description fournie.</value>
+  </data>
+  <data name="No email" xml:space="preserve">
+    <value>Aucun e-mail</value>
+  </data>
+  <data name="Not matched" xml:space="preserve">
+    <value>Ne correspond pas</value>
+  </data>
+  <data name="Pass" xml:space="preserve">
+    <value>Réussi</value>
+  </data>
+  <data name="Priority equals {0}" xml:space="preserve">
+    <value>Priorité égale à {0}</value>
+  </data>
+  <data name="Priority is" xml:space="preserve">
+    <value>Priorité</value>
+  </data>
+  <data name="Prompt customer feedback when solved tickets remain unchanged for 1 hour." xml:space="preserve">
+    <value>Demander un retour client lorsque les tickets résolus restent inchangés pendant 1 heure.</value>
+  </data>
+  <data name="Ready-made templates" xml:space="preserve">
+    <value>Modèles prêts à l'emploi</value>
+  </data>
+  <data name="Rule filters" xml:space="preserve">
+    <value>Filtres de règles</value>
+  </data>
+  <data name="Rule name" xml:space="preserve">
+    <value>Nom de la règle</value>
+  </data>
+  <data name="Rule usage" xml:space="preserve">
+    <value>Utilisation de la règle</value>
+  </data>
+  <data name="Rules" xml:space="preserve">
+    <value>Règles</value>
+  </data>
+  <data name="Run simulation" xml:space="preserve">
+    <value>Lancer la simulation</value>
+  </data>
+  <data name="Sample priority" xml:space="preserve">
+    <value>Priorité d'exemple</value>
+  </data>
+  <data name="Sample status" xml:space="preserve">
+    <value>Statut d'exemple</value>
+  </data>
+  <data name="Sample tags (comma-separated)" xml:space="preserve">
+    <value>Tags d'exemple (séparés par des virgules)</value>
+  </data>
+  <data name="Scheduled" xml:space="preserve">
+    <value>Planifié</value>
+  </data>
+  <data name="Search rules" xml:space="preserve">
+    <value>Rechercher des règles</value>
+  </data>
+  <data name="Select from agents' favorite rule templates and adjust them to your case." xml:space="preserve">
+    <value>Sélectionnez les modèles de règles préférés des agents et adaptez-les à votre cas.</value>
+  </data>
+  <data name="Send email" xml:space="preserve">
+    <value>Envoyer un e-mail</value>
+  </data>
+  <data name="Send email template: {0}" xml:space="preserve">
+    <value>Envoyer le modèle d'e-mail : {0}</value>
+  </data>
+  <data name="Set priority to {0}" xml:space="preserve">
+    <value>Définir la priorité sur {0}</value>
+  </data>
+  <data name="Simulation" xml:space="preserve">
+    <value>Simulation</value>
+  </data>
+  <data name="Simulation Result" xml:space="preserve">
+    <value>Résultat de simulation</value>
+  </data>
+  <data name="Status changed" xml:space="preserve">
+    <value>Statut modifié</value>
+  </data>
+  <data name="Status equals" xml:space="preserve">
+    <value>Statut égal à</value>
+  </data>
+  <data name="Status equals {0}" xml:space="preserve">
+    <value>Statut égal à {0}</value>
+  </data>
+  <data name="Tag added" xml:space="preserve">
+    <value>Tag ajouté</value>
+  </data>
+  <data name="Tag contains" xml:space="preserve">
+    <value>Le tag contient</value>
+  </data>
+  <data name="Tag contains {0}" xml:space="preserve">
+    <value>Le tag contient {0}</value>
+  </data>
+  <data name="Test this rule against sample ticket data before saving." xml:space="preserve">
+    <value>Testez cette règle avec des données de ticket d'exemple avant de l'enregistrer.</value>
+  </data>
+  <data name="that would execute if matched" xml:space="preserve">
+    <value>qui seraient exécutées si la règle correspond</value>
+  </data>
+  <data name="THEN" xml:space="preserve">
+    <value>ALORS</value>
+  </data>
+  <data name="Ticket confirmation" xml:space="preserve">
+    <value>Confirmation de ticket</value>
+  </data>
+  <data name="Ticket created" xml:space="preserve">
+    <value>Ticket créé</value>
+  </data>
+  <data name="to execute" xml:space="preserve">
+    <value>à exécuter</value>
+  </data>
+  <data name="Total rules" xml:space="preserve">
+    <value>Total des règles</value>
+  </data>
+  <data name="Total runs" xml:space="preserve">
+    <value>Total des exécutions</value>
+  </data>
+  <data name="urgent, billing" xml:space="preserve">
+    <value>urgent, facturation</value>
+  </data>
+  <data name="Used {0} time" xml:space="preserve">
+    <value>Utilisée {0} fois</value>
+  </data>
+  <data name="View" xml:space="preserve">
+    <value>Affichage</value>
+  </data>
+  <data name="Wait {0} hour(s)" xml:space="preserve">
+    <value>Attendre {0} heure(s)</value>
+  </data>
+  <data name="WHEN" xml:space="preserve">
+    <value>QUAND</value>
+  </data>
+  <data name="When a tag containing urgent appears, add vip-followup tag." xml:space="preserve">
+    <value>Lorsqu'un tag contenant urgent apparaît, ajouter le tag vip-followup.</value>
+  </data>
+  <data name="When a ticket is created, send a confirmation email to the requester." xml:space="preserve">
+    <value>Lorsqu'un ticket est créé, envoyer un e-mail de confirmation au demandeur.</value>
+  </data>
+  <data name="Enum.RuleTriggerType.OnTagAdded" xml:space="preserve">
+    <value>À l'ajout d'un tag</value>
+  </data>
+  <data name="Enum.TicketStatus.OnHold" xml:space="preserve">
+    <value>Ouvert</value>
+  </data>
+  <data name="{0} seats trending" xml:space="preserve">
+    <value>{0} postes tendance</value>
+  </data>
+  <data name="Access policies" xml:space="preserve">
+    <value>Politiques d'accès</value>
+  </data>
+  <data name="Across all pages" xml:space="preserve">
+    <value>Sur toutes les pages</value>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="Active (this page)" xml:space="preserve">
+    <value>Actifs (cette page)</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Ajouter</value>
+  </data>
+  <data name="Add custom tag" xml:space="preserve">
+    <value>Ajouter un tag personnalise</value>
+  </data>
+  <data name="AI Chatbot" xml:space="preserve">
+    <value>Chatbot IA</value>
+  </data>
+  <data name="All roles" xml:space="preserve">
+    <value>Tous les roles</value>
+  </data>
+  <data name="All statuses" xml:space="preserve">
+    <value>Tous les statuts</value>
+  </data>
+  <data name="All tags" xml:space="preserve">
+    <value>Tous les tags</value>
+  </data>
+  <data name="Apply filters" xml:space="preserve">
+    <value>Appliquer les filtres</value>
+  </data>
+  <data name="Apply tag filters to narrow by intent." xml:space="preserve">
+    <value>Appliquez des filtres de tags pour affiner l'intention.</value>
+  </data>
+  <data name="Are you sure you want to delete" xml:space="preserve">
+    <value>Voulez-vous vraiment supprimer</value>
+  </data>
+  <data name="Ask anything about tickets, workflows, customer replies, or operations insights." xml:space="preserve">
+    <value>Posez n'importe quelle question sur les tickets, workflows, reponses clients ou analyses operationnelles.</value>
+  </data>
+  <data name="Audit access, promote collaboration and keep your workspace safe" xml:space="preserve">
+    <value>Auditez les acces, favorisez la collaboration et securisez votre espace de travail</value>
+  </data>
+  <data name="Auto" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="Back to Knowledge Base" xml:space="preserve">
+    <value>Retour a la base de connaissances</value>
+  </data>
+  <data name="Best match" xml:space="preserve">
+    <value>Meilleure correspondance</value>
+  </data>
+  <data name="Condition and action values must be valid JSON." xml:space="preserve">
+    <value>Les valeurs de condition et d'action doivent etre un JSON valide.</value>
+  </data>
+  <data name="Copy Link" xml:space="preserve">
+    <value>Copier le lien</value>
+  </data>
+  <data name="Create the first teammate" xml:space="preserve">
+    <value>Creer le premier coequipier</value>
+  </data>
+  <data name="Create user" xml:space="preserve">
+    <value>Creer un utilisateur</value>
+  </data>
+  <data name="Created" xml:space="preserve">
+    <value>Créé</value>
+  </data>
+  <data name="Delete user" xml:space="preserve">
+    <value>Supprimer l'utilisateur</value>
+  </data>
+  <data name="Describe what changed in this revision" xml:space="preserve">
+    <value>Decrivez ce qui a change dans cette revision</value>
+  </data>
+  <data name="Directory" xml:space="preserve">
+    <value>Annuaire</value>
+  </data>
+  <data name="Disable" xml:space="preserve">
+    <value>Desactiver</value>
+  </data>
+  <data name="Edit profile" xml:space="preserve">
+    <value>Modifier le profil</value>
+  </data>
+  <data name="Edit user" xml:space="preserve">
+    <value>Modifier l'utilisateur</value>
+  </data>
+  <data name="Enable" xml:space="preserve">
+    <value>Activer</value>
+  </data>
+  <data name="Every teammate inherits role-based automation. Keep access lean and reduce SLA breaches by pruning inactive seats and centralizing approvals." xml:space="preserve">
+    <value>Chaque coequipier herite de l'automatisation basee sur les roles. Gardez des acces limites et reduisez les violations SLA en supprimant les postes inactifs et en centralisant les validations.</value>
+  </data>
+  <data name="Export user list for audits" xml:space="preserve">
+    <value>Exporter la liste des utilisateurs pour les audits</value>
+  </data>
+  <data name="Featured Articles" xml:space="preserve">
+    <value>Articles mis en avant</value>
+  </data>
+  <data name="Find answers instantly" xml:space="preserve">
+    <value>Trouvez des reponses instantanement</value>
+  </data>
+  <data name="Full Name" xml:space="preserve">
+    <value>Nom complet</value>
+  </data>
+  <data name="Healthy activation" xml:space="preserve">
+    <value>Activation saine</value>
+  </data>
+  <data name="helpful votes" xml:space="preserve">
+    <value>votes utiles</value>
+  </data>
+  <data name="High" xml:space="preserve">
+    <value>Elevee</value>
+  </data>
+  <data name="I could not get a response right now. Please verify the API key and try again." xml:space="preserve">
+    <value>Je n'ai pas pu obtenir de reponse pour le moment. Verifiez la cle API et reessayez.</value>
+  </data>
+  <data name="Inactive (this page)" xml:space="preserve">
+    <value>Inactifs (cette page)</value>
+  </data>
+  <data name="Insights" xml:space="preserve">
+    <value>Analyses</value>
+  </data>
+  <data name="Invite user" xml:space="preserve">
+    <value>Inviter un utilisateur</value>
+  </data>
+  <data name="Knowledge Articles" xml:space="preserve">
+    <value>Articles de la base de connaissances</value>
+  </data>
+  <data name="Leadership console" xml:space="preserve">
+    <value>Console de pilotage</value>
+  </data>
+  <data name="Leave blank to keep current password." xml:space="preserve">
+    <value>Laissez vide pour conserver le mot de passe actuel.</value>
+  </data>
+  <data name="Low" xml:space="preserve">
+    <value>Faible</value>
+  </data>
+  <data name="Medium" xml:space="preserve">
+    <value>Moyenne</value>
+  </data>
+  <data name="Message SupportSphere AI..." xml:space="preserve">
+    <value>Messagez SupportSphere IA...</value>
+  </data>
+  <data name="min read" xml:space="preserve">
+    <value>min de lecture</value>
+  </data>
+  <data name="Missing steps" xml:space="preserve">
+    <value>Etapes manquantes</value>
+  </data>
+  <data name="Most helpful" xml:space="preserve">
+    <value>Les plus utiles</value>
+  </data>
+  <data name="Most viewed" xml:space="preserve">
+    <value>Les plus consultes</value>
+  </data>
+  <data name="New chat" xml:space="preserve">
+    <value>Nouveau chat</value>
+  </data>
+  <data name="Newest" xml:space="preserve">
+    <value>Plus recent</value>
+  </data>
+  <data name="No articles found" xml:space="preserve">
+    <value>Aucun article trouve</value>
+  </data>
+  <data name="No profiles match your filters" xml:space="preserve">
+    <value>Aucun profil ne correspond a vos filtres</value>
+  </data>
+  <data name="No rule order submitted." xml:space="preserve">
+    <value>Aucun ordre de regles soumis.</value>
+  </data>
+  <data name="No summary available." xml:space="preserve">
+    <value>Aucun resume disponible.</value>
+  </data>
+  <data name="No tags selected yet." xml:space="preserve">
+    <value>Aucun tag selectionne pour le moment.</value>
+  </data>
+  <data name="Not relevant to my issue" xml:space="preserve">
+    <value>Pas pertinent pour mon probleme</value>
+  </data>
+  <data name="On this page" xml:space="preserve">
+    <value>Sur cette page</value>
+  </data>
+  <data name="Only active" xml:space="preserve">
+    <value>Actifs uniquement</value>
+  </data>
+  <data name="Only inactive" xml:space="preserve">
+    <value>Inactifs uniquement</value>
+  </data>
+  <data name="Open insights" xml:space="preserve">
+    <value>Ouvrir les analyses</value>
+  </data>
+  <data name="Open menu" xml:space="preserve">
+    <value>Ouvrir le menu</value>
+  </data>
+  <data name="Outdated or incorrect" xml:space="preserve">
+    <value>Obsolete ou incorrect</value>
+  </data>
+  <data name="Password is required for new users (min 8 chars)." xml:space="preserve">
+    <value>Le mot de passe est requis pour les nouveaux utilisateurs (min. 8 caracteres).</value>
+  </data>
+  <data name="Password is required for new users." xml:space="preserve">
+    <value>Le mot de passe est requis pour les nouveaux utilisateurs.</value>
+  </data>
+  <data name="Please correct the highlighted errors." xml:space="preserve">
+    <value>Veuillez corriger les erreurs surlignees.</value>
+  </data>
+  <data name="Prev" xml:space="preserve">
+    <value>Prec.</value>
+  </data>
+  <data name="Priority colors are shown directly in this selection." xml:space="preserve">
+    <value>Les couleurs de priorite sont affichees directement dans cette selection.</value>
+  </data>
+  <data name="Promote top performers to Admin" xml:space="preserve">
+    <value>Promouvoir les meilleurs vers Admin</value>
+  </data>
+  <data name="Quick actions" xml:space="preserve">
+    <value>Actions rapides</value>
+  </data>
+  <data name="Related Articles" xml:space="preserve">
+    <value>Articles connexes</value>
+  </data>
+  <data name="Remove tag" xml:space="preserve">
+    <value>Retirer le tag</value>
+  </data>
+  <data name="Reset" xml:space="preserve">
+    <value>Reinitialiser</value>
+  </data>
+  <data name="results" xml:space="preserve">
+    <value>resultats</value>
+  </data>
+  <data name="Review dormant users" xml:space="preserve">
+    <value>Examiner les utilisateurs inactifs</value>
+  </data>
+  <data name="Role" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="Role.Manager" xml:space="preserve">
+    <value>Gestionnaire</value>
+  </data>
+  <data name="Roles represented" xml:space="preserve">
+    <value>Roles representes</value>
+  </data>
+  <data name="Rotate agent licenses on inactive profiles" xml:space="preserve">
+    <value>Reattribuer les licences agent sur les profils inactifs</value>
+  </data>
+  <data name="Rule not found." xml:space="preserve">
+    <value>Regle introuvable.</value>
+  </data>
+  <data name="Rule order payload is invalid." xml:space="preserve">
+    <value>Le contenu de l'ordre des regles est invalide.</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="Search name, email or role" xml:space="preserve">
+    <value>Rechercher par nom, e-mail ou role</value>
+  </data>
+  <data name="Search Tips" xml:space="preserve">
+    <value>Conseils de recherche</value>
+  </data>
+  <data name="Search verified guides, resolution playbooks, and troubleshooting knowledge curated by your support team." xml:space="preserve">
+    <value>Recherchez des guides verifies, des playbooks de resolution et une base de connaissances de depannage preparee par votre equipe support.</value>
+  </data>
+  <data name="Select reason" xml:space="preserve">
+    <value>Selectionner une raison</value>
+  </data>
+  <data name="Selected tags" xml:space="preserve">
+    <value>Tags selectionnes</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>Envoyer</value>
+  </data>
+  <data name="Sensitive" xml:space="preserve">
+    <value>Sensible</value>
+  </data>
+  <data name="Showing {0}-{1} of {2}" xml:space="preserve">
+    <value>Affichage de {0} a {1} sur {2}</value>
+  </data>
+  <data name="Sort by helpful score for trusted solutions." xml:space="preserve">
+    <value>Triez par score d'utilite pour des solutions fiables.</value>
+  </data>
+  <data name="Stay in control" xml:space="preserve">
+    <value>Gardez le controle</value>
+  </data>
+  <data name="Team overview" xml:space="preserve">
+    <value>Vue d'ensemble de l'equipe</value>
+  </data>
+  <data name="Teammate" xml:space="preserve">
+    <value>Coequipier</value>
+  </data>
+  <data name="This account is inactive. Contact your administrator." xml:space="preserve">
+    <value>Ce compte est inactif. Contactez votre administrateur.</value>
+  </data>
+  <data name="This action cannot be undone." xml:space="preserve">
+    <value>Cette action est irreversible.</value>
+  </data>
+  <data name="Total seats" xml:space="preserve">
+    <value>Nombre total de postes</value>
+  </data>
+  <data name="Try broadening your search terms, changing category, or removing tag filters." xml:space="preserve">
+    <value>Essayez d'elargir vos termes de recherche, de changer de categorie ou de supprimer les filtres de tags.</value>
+  </data>
+  <data name="Type your message" xml:space="preserve">
+    <value>Saisissez votre message</value>
+  </data>
+  <data name="Unclear explanation" xml:space="preserve">
+    <value>Explication peu claire</value>
+  </data>
+  <data name="Use 2-4 keywords for best matching." xml:space="preserve">
+    <value>Utilisez 2 a 4 mots-cles pour un meilleur resultat.</value>
+  </data>
+  <data name="Use at least 8 characters." xml:space="preserve">
+    <value>Utilisez au moins 8 caracteres.</value>
+  </data>
+  <data name="Use smart segments to isolate admins, active agents, or dormant seats in seconds." xml:space="preserve">
+    <value>Utilisez des segments intelligents pour isoler les admins, agents actifs ou postes inactifs en quelques secondes.</value>
+  </data>
+  <data name="Use stable lowercase URL slug for article discoverability." xml:space="preserve">
+    <value>Utilisez un slug URL stable en minuscules pour faciliter la decouverte des articles.</value>
+  </data>
+  <data name="User" xml:space="preserve">
+    <value>Utilisateur</value>
+  </data>
+  <data name="User created." xml:space="preserve">
+    <value>Utilisateur cree.</value>
+  </data>
+  <data name="User deleted." xml:space="preserve">
+    <value>Utilisateur supprime.</value>
+  </data>
+  <data name="User disabled." xml:space="preserve">
+    <value>Utilisateur desactive.</value>
+  </data>
+  <data name="User enabled." xml:space="preserve">
+    <value>Utilisateur active.</value>
+  </data>
+  <data name="User updated." xml:space="preserve">
+    <value>Utilisateur mis a jour.</value>
+  </data>
+  <data name="words" xml:space="preserve">
+    <value>mots</value>
+  </data>
+  <data name="Admin Access" xml:space="preserve">
+    <value>Agent helpdesk</value>
+  </data>
+  <data name="Agent Access" xml:space="preserve">
+    <value>Agent technique</value>
+  </data>
+  <data name="Customer Access" xml:space="preserve">
+    <value>Utilisateur</value>
+  </data>
+  <data name="Dark mode" xml:space="preserve">
+    <value>Mode sombre</value>
+  </data>
+  <data name="Guest Access" xml:space="preserve">
+    <value>Acces invite</value>
+  </data>
+  <data name="Guest User" xml:space="preserve">
+    <value>Utilisateur invite</value>
+  </data>
+  <data name="Language selector" xml:space="preserve">
+    <value>Selecteur de langue</value>
+  </data>
+  <data name="Link copied" xml:space="preserve">
+    <value>Lien copie</value>
+  </data>
+  <data name="Not signed in" xml:space="preserve">
+    <value>Non connecte</value>
+  </data>
+  <data name="Toggle dark mode" xml:space="preserve">
+    <value>Basculer le mode sombre</value>
+  </data>
+  <data name="Change status" xml:space="preserve">
+    <value>Changer le statut</value>
+  </data>
+  <data name="Email recipient(s)" xml:space="preserve">
+    <value>Destinataire(s) e-mail</value>
+  </data>
+  <data name="Follow-up" xml:space="preserve">
+    <value>Suivi</value>
+  </data>
+  <data name="If recipient(s) is empty, template notifications go to the ticket requester and assigned agent." xml:space="preserve">
+    <value>Si destinataire(s) est vide, les notifications du modele vont au demandeur du ticket et a l'agent assigne.</value>
+  </data>
+  <data name="name@example.com, team@example.com" xml:space="preserve">
+    <value>nom@example.com, equipe@example.com</value>
+  </data>
+  <data name="Resolution rate" xml:space="preserve">
+    <value>Taux de resolution</value>
+  </data>
+  <data name="Save rule" xml:space="preserve">
+    <value>Enregistrer la regle</value>
+  </data>
+  <data name="Send direct email to: {0}" xml:space="preserve">
+    <value>Envoyer un e-mail direct a : {0}</value>
+  </data>
+  <data name="Set priority" xml:space="preserve">
+    <value>Definir la priorite</value>
+  </data>
+  <data name="SLA breaches" xml:space="preserve">
+    <value>Violations SLA</value>
+  </data>
+  <data name="urgent" xml:space="preserve">
+    <value>urgent</value>
+  </data>
+  <data name="Active agents" xml:space="preserve">
+    <value>Agents actifs</value>
+  </data>
+  <data name="Agent availability and workload" xml:space="preserve">
+    <value>Disponibilite et charge des agents</value>
+  </data>
+  <data name="Attention" xml:space="preserve">
+    <value>Attention</value>
+  </data>
+  <data name="Audit timeline of SLA policy updates and escalation threshold changes." xml:space="preserve">
+    <value>Chronologie d'audit des mises a jour de politique SLA et des changements de seuil d'escalade.</value>
+  </data>
+  <data name="Available" xml:space="preserve">
+    <value>Disponible</value>
+  </data>
+  <data name="Available agents" xml:space="preserve">
+    <value>Agents disponibles</value>
+  </data>
+  <data name="Back to SLA Settings" xml:space="preserve">
+    <value>Retour aux parametres SLA</value>
+  </data>
+  <data name="Channel" xml:space="preserve">
+    <value>Canal</value>
+  </data>
+  <data name="Channel SLA offsets" xml:space="preserve">
+    <value>Ajustements SLA par canal</value>
+  </data>
+  <data name="Configure SLA targets and escalation thresholds by priority and channel." xml:space="preserve">
+    <value>Configurez les objectifs SLA et les seuils d'escalade par priorite et canal.</value>
+  </data>
+  <data name="Critical unassigned escalation (min)" xml:space="preserve">
+    <value>Escalade critique non assignee (min)</value>
+  </data>
+  <data name="Dimension" xml:space="preserve">
+    <value>Dimension</value>
+  </data>
+  <data name="Due in {0} min" xml:space="preserve">
+    <value>Echeance dans {0} min</value>
+  </data>
+  <data name="Enable escalation emails" xml:space="preserve">
+    <value>Activer les e-mails d'escalade</value>
+  </data>
+  <data name="Enable escalation webhooks" xml:space="preserve">
+    <value>Activer les webhooks d'escalade</value>
+  </data>
+  <data name="Enable in-app escalation alerts" xml:space="preserve">
+    <value>Activer les alertes d'escalade in-app</value>
+  </data>
+  <data name="Escalation alerts" xml:space="preserve">
+    <value>Alertes d'escalade</value>
+  </data>
+  <data name="Escalation cooldown (min)" xml:space="preserve">
+    <value>Delai de refroidissement d'escalade (min)</value>
+  </data>
+  <data name="Escalation rules" xml:space="preserve">
+    <value>Regles d'escalade</value>
+  </data>
+  <data name="Export Excel" xml:space="preserve">
+    <value>Exporter Excel</value>
+  </data>
+  <data name="Export PDF" xml:space="preserve">
+    <value>Exporter PDF</value>
+  </data>
+  <data name="First response (min)" xml:space="preserve">
+    <value>Premiere reponse (min)</value>
+  </data>
+  <data name="First response buffer (min)" xml:space="preserve">
+    <value>Marge premiere reponse (min)</value>
+  </data>
+  <data name="First Response SLA" xml:space="preserve">
+    <value>SLA premiere reponse</value>
+  </data>
+  <data name="In-app" xml:space="preserve">
+    <value>In-app</value>
+  </data>
+  <data name="Insight" xml:space="preserve">
+    <value>Analyse</value>
+  </data>
+  <data name="KPI Drilldown" xml:space="preserve">
+    <value>Drilldown KPI</value>
+  </data>
+  <data name="Last refresh" xml:space="preserve">
+    <value>Dernier rafraichissement</value>
+  </data>
+  <data name="Last updated" xml:space="preserve">
+    <value>Derniere mise a jour</value>
+  </data>
+  <data name="Loaded entries" xml:space="preserve">
+    <value>Entrees chargees</value>
+  </data>
+  <data name="Loading..." xml:space="preserve">
+    <value>Chargement...</value>
+  </data>
+  <data name="Metric" xml:space="preserve">
+    <value>Metrique</value>
+  </data>
+  <data name="Newest first" xml:space="preserve">
+    <value>Plus recentes d'abord</value>
+  </data>
+  <data name="No active agents available." xml:space="preserve">
+    <value>Aucun agent actif disponible.</value>
+  </data>
+  <data name="No data available for this drilldown." xml:space="preserve">
+    <value>Aucune donnee disponible pour ce drilldown.</value>
+  </data>
+  <data name="No escalation alerts in this window." xml:space="preserve">
+    <value>Aucune alerte d'escalade sur cette periode.</value>
+  </data>
+  <data name="No SLA policy history found." xml:space="preserve">
+    <value>Aucun historique de politique SLA trouve.</value>
+  </data>
+  <data name="OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Overdue by {0} min" xml:space="preserve">
+    <value>En retard de {0} min</value>
+  </data>
+  <data name="Priority SLA targets" xml:space="preserve">
+    <value>Objectifs SLA par priorite</value>
+  </data>
+  <data name="Resolution (min)" xml:space="preserve">
+    <value>Resolution (min)</value>
+  </data>
+  <data name="Resolution buffer (min)" xml:space="preserve">
+    <value>Marge resolution (min)</value>
+  </data>
+  <data name="Resolution SLA" xml:space="preserve">
+    <value>SLA resolution</value>
+  </data>
+  <data name="Risk lead (min)" xml:space="preserve">
+    <value>Anticipation risque (min)</value>
+  </data>
+  <data name="Risk lead buffer (min)" xml:space="preserve">
+    <value>Marge anticipation risque (min)</value>
+  </data>
+  <data name="Segment" xml:space="preserve">
+    <value>Segment</value>
+  </data>
+  <data name="Share" xml:space="preserve">
+    <value>Part</value>
+  </data>
+  <data name="SLA breaches by priority" xml:space="preserve">
+    <value>Violations SLA par priorite</value>
+  </data>
+  <data name="SLA compliance by channel" xml:space="preserve">
+    <value>Conformite SLA par canal</value>
+  </data>
+  <data name="SLA Policy History" xml:space="preserve">
+    <value>Historique de politique SLA</value>
+  </data>
+  <data name="SLA policy settings saved." xml:space="preserve">
+    <value>Parametres de politique SLA enregistres.</value>
+  </data>
+  <data name="SLA Risk (next 2h)" xml:space="preserve">
+    <value>Risque SLA (2h suivantes)</value>
+  </data>
+  <data name="SLA Settings" xml:space="preserve">
+    <value>Parametres SLA</value>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>Systeme</value>
+  </data>
+  <data name="Utilization" xml:space="preserve">
+    <value>Utilisation</value>
+  </data>
+  <data name="View SLA policy history" xml:space="preserve">
+    <value>Voir l'historique de politique SLA</value>
+  </data>
+  <data name="Webhook" xml:space="preserve">
+    <value>Webhook</value>
+  </data>
+  <data name="All values are zero" xml:space="preserve">
+    <value>Toutes les valeurs sont a zero</value>
+  </data>
+  <data name="Category segments" xml:space="preserve">
+    <value>Segments categorie</value>
+  </data>
+  <data name="Channel segments" xml:space="preserve">
+    <value>Segments canal</value>
+  </data>
+  <data name="Data ready" xml:space="preserve">
+    <value>Donnees chargees</value>
+  </data>
+  <data name="Data sync status" xml:space="preserve">
+    <value>Statut synchro donnees</value>
+  </data>
+  <data name="No data" xml:space="preserve">
+    <value>Aucune donnee</value>
+  </data>
+  <data name="Non-zero points" xml:space="preserve">
+    <value>Points non nuls</value>
+  </data>
+  <data name="Priority segments" xml:space="preserve">
+    <value>Segments priorite</value>
+  </data>
+  <data name="Trend points" xml:space="preserve">
+    <value>Points tendance</value>
+  </data>
+  <data name="-- Create New Category --" xml:space="preserve">
+    <value>-- Créer une nouvelle catégorie --</value>
+  </data>
+  <data name="New Category Name" xml:space="preserve">
+    <value>Nom de la nouvelle catégorie</value>
+  </data>
+  <data name="New Category" xml:space="preserve">
+    <value>Nouvelle catégorie</value>
+  </data>
+  <data name="Year" xml:space="preserve">
+    <value>Année</value>
+  </data>
+  <data name="Enum.TicketStatus.Draft" xml:space="preserve">
+    <value>Brouillon</value>
+  </data>
+</root>
